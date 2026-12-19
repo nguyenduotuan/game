@@ -377,6 +377,19 @@ Build and test on the actual PC and mobile target devices. Downloadable tester b
 
 **Consequence:** Light/particle effects use the Compatibility renderer (TD-033); check their performance on low-end phones.
 
+### TD-037 — Vitals: health, hunger and experience
+
+**Status:** Accepted (2026-12-19, requested by the project owner; survival rules were previously deferred)  
+**Decision:** `CatVitals` (a child `Vitals` node of the cat) owns health, hunger, XP and level. It holds numbers and rules only, emits signals (`health_changed`, `hunger_changed`, `xp_changed`, `died`) and never touches movement or UI. `VitalsHud` + `PixelBar` display it; the world scene connects them with `bind()`.
+
+**Hunger rules (all exported, tunable):**
+- Full to empty takes **15 minutes standing still** and **3 minutes moving and jumping at once**.
+- Drain scales linearly with activity = 0.5 x horizontal speed ratio + 0.5 x airborne factor, so walking alone takes about 5 minutes.
+- At zero hunger the cat loses **0.1 health per second** (100 health lasts ~17 minutes). Only the time after hunger ran out counts.
+- Reaching zero health emits `died` once; no death handling exists yet. XP and levels are data only (level needs 100 + 50 per level); nothing awards XP yet and there is no way to eat yet (`restore_hunger()` is the hook).
+
+**Consequences:** In multiplayer the host must own these numbers (TD-016); the HUD stays local. Vitals reset whenever the world scene reloads because there is no saving yet.
+
 ## 12. Deferred features
 
 Unless explicitly reintroduced, the following are outside the MVP:

@@ -1,9 +1,10 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/cat_controller.gd" id="1_ctrl"]
 [ext_resource type="Script" path="res://scripts/player/local_cat_input.gd" id="2_input"]
 [ext_resource type="Script" path="res://scripts/player/cat_animator.gd" id="3_anim"]
 [ext_resource type="Script" path="res://scripts/player/cat_wetness.gd" id="4_wet"]
+[ext_resource type="Script" path="res://scripts/player/cat_vitals.gd" id="5_vitals"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(12, 10)
@@ -38,6 +39,10 @@ position = Vector2(0, -12)
 script = ExtResource("3_anim")
 controller = NodePath("../..")
 wetness = NodePath("../../Wetness")
+
+[node name="Vitals" type="Node" parent="." node_paths=PackedStringArray("controller")]
+script = ExtResource("5_vitals")
+controller = NodePath("..")
 
 [node name="Wetness" type="Node2D" parent="." node_paths=PackedStringArray("sprite")]
 script = ExtResource("4_wet")
