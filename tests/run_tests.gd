@@ -25,6 +25,7 @@ func _run() -> void:
 	await _test_hold_to_jump()
 	await _test_hub_environment()
 	await _test_pond_exit()
+	await _test_wet_cat()
 	await _test_scene_flow()
 	await _test_touch_controls()
 	print("\n%s (%d failure(s))" % ["FAILED" if _failures > 0 else "ALL TESTS PASSED", _failures])
@@ -228,6 +229,53 @@ func _test_hub_environment() -> void:
 
 	var parallax_layers := hub.find_children("*", "Parallax2D", false, false)
 	_check(parallax_layers.size() == 7, "seven parallax background layers")
+
+	hub.queue_free()
+	await process_frame
+
+
+func _test_wet_cat() -> void:
+	print("Wet cat")
+	var hub := (load("res://scenes/hub/hub.tscn") as PackedScene).instantiate() as Hub
+	root.add_child(hub)
+	var cat := hub.get_node("Cat") as CatController
+	var wetness := cat.get_node("Wetness") as CatWetness
+	var animator := cat.get_node("Visual/Animator") as CatAnimator
+	var pond := hub.get_node("Pond") as WaterZone
+	var splashes: Array[Vector2] = []
+	pond.splashed.connect(func(at: Vector2, _strength: float) -> void: splashes.append(at))
+
+	_check(wetness.wetness == 0.0 and animator.modulate == Color.WHITE, "cat starts dry")
+	cat.global_position = Vector2(38.0 * 16 + 40, 200)
+	for i in 40:
+		await physics_frame
+	_check(splashes.size() == 1 and is_equal_approx(splashes[0].y, 224.0), "entering the pond makes a splash at the surface")
+	_check(wetness.in_water and wetness.wetness == 1.0, "cat is soaked in the pond")
+	_check(animator.modulate != Color.WHITE, "wet cat is tinted")
+	_check(pond.get_child_count() >= 2, "splash effect is spawned (%d children)" % pond.get_child_count())
+
+	Input.action_press(&"move_right")
+	Input.action_press(&"jump")
+	for i in 240:
+		await physics_frame
+	Input.action_release(&"move_right")
+	Input.action_release(&"jump")
+	_check(splashes.size() >= 2, "leaving the pond makes a splash")
+	_check(not wetness.in_water and wetness.wetness > 0.5, "cat stays wet after leaving (%.2f)" % wetness.wetness)
+
+	var saw_shake := false
+	for i in 120:
+		await physics_frame
+		saw_shake = saw_shake or animator.animation == &"shake"
+	_check(saw_shake, "wet cat shakes itself once standing still")
+	for i in 40:
+		await physics_frame
+	_check(wetness.wetness < 0.25, "shaking sheds most of the water (%.2f)" % wetness.wetness)
+	_check(animator.animation != &"shake", "shake animation ends")
+
+	var slow_dry := CatWetness.new()
+	_check(slow_dry.dry_seconds > 5.0, "air-drying takes several seconds")
+	slow_dry.free()
 
 	hub.queue_free()
 	await process_frame

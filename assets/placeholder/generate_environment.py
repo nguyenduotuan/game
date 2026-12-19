@@ -594,6 +594,35 @@ def make_leaf():
     img.save("assets/sprites/leaf.png")
 
 
+def make_splash():
+    """water_splash.png: 6 frames per row, 32 x 24 cells, row 0 small / row 1 big.
+    The water surface is the bottom pixel row, centred horizontally."""
+    foam, light, mid = (214, 246, 244, 255), (150, 220, 224, 255), (80, 170, 188, 255)
+    heights, widths = [3, 8, 12, 9, 5, 2], [5, 9, 13, 17, 21, 24]
+    sheet = Image.new("RGBA", (6 * 32, 2 * 24), (0, 0, 0, 0))
+    for row, scale in enumerate((0.85, 1.3)):
+        for f in range(6):
+            cell = Image.new("RGBA", (32, 24), (0, 0, 0, 0))
+            h, w = round(heights[f] * scale), round(widths[f] * scale)
+            for x in range(-(w // 2), w // 2 + 1):
+                t = abs(x) / max(w / 2, 1)
+                col = h * (1 - t ** 1.6)
+                if f >= 3:
+                    col *= 0.55 + 0.45 * t  # the crown collapses in the middle
+                col = int(col + h01(x, f, row) * 1.5)
+                for k in range(col):
+                    put(cell, 16 + x, 22 - k, foam if k >= col - 1 else light if k >= col - 3 else mid)
+            for x in range(-(w // 2) - 3, w // 2 + 4):  # surface ripple line
+                if f >= 1 and (x + f) % 3 != 0:
+                    put(cell, 16 + x, 23, foam if abs(x) > w // 3 else light)
+            for i in range(4):  # flying droplets
+                if 1 <= f <= 4:
+                    vx = (i - 1.5) * 2.2 * scale
+                    put(cell, round(16 + vx * f * 1.5), round(22 - h - (3.2 * f - 0.8 * f * f) * scale - i % 2), foam)
+            sheet.paste(cell, (f * 32, row * 24))
+    sheet.save("assets/sprites/water_splash.png")
+
+
 if __name__ == "__main__":
     make_tileset()
     make_far()
@@ -604,4 +633,5 @@ if __name__ == "__main__":
     make_fog()
     make_rays()
     make_leaf()
+    make_splash()
     print("environment art generated")

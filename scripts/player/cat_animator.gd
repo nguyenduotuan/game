@@ -22,11 +22,16 @@ const ANIMATIONS: Dictionary = {
 	&"sit_idle": [7, 8, 5.0, true],
 	&"lay_down": [8, 5, 8.0, false],
 	&"lay_idle": [9, 8, 3.0, true],
+	&"shake": [10, 10, 16.0, false],
 }
 const REST_POSES: Array[StringName] = [&"sit", &"lay"]
 const MIN_MOVING_SPEED := 4.0
+## Seconds a wet cat stands still before shaking itself dry.
+const SHAKE_DELAY := 0.3
 
 @export var controller: CatController
+## Optional: when set, a wet cat shakes itself dry after standing still.
+@export var wetness: CatWetness
 ## Seconds of standing still before the cat sits or lies down.
 @export var rest_delay: float = 5.0
 ## Horizontal speed (fraction of walk_speed) from which the walk becomes a run.
@@ -74,12 +79,16 @@ func _update_grounded(delta: float) -> void:
 		return
 
 	speed_scale = 1.0
-	if animation == &"land" and is_playing():
-		return # let the landing finish while standing still
+	if animation in [&"land", &"shake"] and is_playing():
+		return # let the landing or shake finish while standing still
+	_idle_time += delta
+	if wetness != null and not _resting and wetness.wants_to_shake() and _idle_time >= SHAKE_DELAY:
+		wetness.start_spray()
+		_play(&"shake")
+		return
 	if not _resting:
 		if animation != &"idle":
 			_play(&"idle")
-		_idle_time += delta
 		if _idle_time >= rest_delay:
 			_start_resting()
 
@@ -97,6 +106,11 @@ func _play(animation_name: StringName) -> void:
 func _on_animation_finished() -> void:
 	match animation:
 		&"land":
+			play(&"idle")
+		&"shake":
+			if wetness != null:
+				wetness.finish_shake()
+			_idle_time = 0.0
 			play(&"idle")
 		&"sit_down":
 			play(&"sit_idle")

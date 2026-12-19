@@ -231,6 +231,17 @@ def lay_idle_pose(i, n=8):
                ear=(0.0, -0.9 if i == 3 else 0.0))
 
 
+SHAKE_AMPS = [1.8, -1.8, 1.6, -1.6, 1.2, -1.2, 0.8, -0.8, 0.3, 0.0]
+
+
+def shake_pose(i):
+    """Standing with body, head and tail whipping side to side; eyes squeezed shut."""
+    a = SHAKE_AMPS[i]
+    tail = tail_points(p2=(1.8 - a * 0.5, 8.8), p3=(4.2 - a * 0.9, 5.2))
+    return make_pose((10.5 - a * 0.6, 13.4), (21.0 + a * 0.6, 13.4), (26.5 + a * 1.3, 9.4),
+                     STAND_FEET, tail, "closed", (1.1, 0.0))
+
+
 def transition(a, b, steps, start=0.0):
     return [lerp(a, b, ease(start + (1 - start) * (i + 1) / steps)) for i in range(steps)]
 
@@ -253,6 +264,7 @@ ANIMATIONS = {
     "sit_idle": (5.0, True, [sit_idle_pose(i) for i in range(8)]),
     "lay_down": (8.0, False, lay_down_frames()),
     "lay_idle": (3.0, True, [lay_idle_pose(i) for i in range(8)]),
+    "shake": (16.0, False, [shake_pose(i) for i in range(10)]),
 }
 
 
