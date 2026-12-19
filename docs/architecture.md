@@ -183,6 +183,8 @@ Implemented actions: `move_left`, `move_right`, `jump`, `primary_attack`, `abili
 
 The cat is split into `CatController` (movement simulation, no input reading) and `LocalCatInput` (Input Map to controller). Remote cats will use the controller without `LocalCatInput`.
 
+`CatAnimator` (an `AnimatedSprite2D`) is presentation only: it reads the controller's velocity and floor state to pick the animation (idle, walk, run, jump, fall, land) and, after `rest_delay` seconds (default 5) standing still, randomly sits or lies down until the cat moves. It never changes the controller, so remote cats can use it unchanged. The animation table in `cat_animator.gd` must match `assets/placeholder/generate_cat_sheet.py`.
+
 Keyboard/mouse and mobile UI controls should trigger the same actions. Gameplay code should not branch on whether the input came from a keyboard or touch screen unless a genuine platform-specific behavior is required.
 
 ## 8a. Visual layers (hub)

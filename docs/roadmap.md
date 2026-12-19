@@ -23,7 +23,7 @@ The roadmap prioritizes working, testable milestones. The first game mode is not
 
 - [x] Create a basic cat scene (placeholder polygon art).
 - [x] Implement left/right movement, jump, gravity and collision.
-- [ ] Add idle, walk, jump and fall sprite-sheet animations (the cat is currently a single static placeholder sprite).
+- [x] Add cat sprite-sheet animations: idle, walk, run, jump, fall, land, and sit/lie down after 5 s idle (placeholder art; attack, hurt and death animations wait for combat).
 - [x] Add keyboard/mouse controls.
 - [x] Add virtual joystick and action buttons (untested on a real device).
 - [ ] Test movement feel and screen scaling on actual devices.

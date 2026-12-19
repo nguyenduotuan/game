@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/player/cat_controller.gd" id="1_ctrl"]
 [ext_resource type="Script" path="res://scripts/player/local_cat_input.gd" id="2_input"]
-[ext_resource type="Texture2D" path="res://assets/sprites/cat_placeholder.png" id="3_sprite"]
+[ext_resource type="Script" path="res://scripts/player/cat_animator.gd" id="3_anim"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(12, 10)
@@ -29,12 +29,13 @@ shape = SubResource("RectangleShape2D_body")
 
 [node name="Visual" type="Node2D" parent="."]
 
-[node name="Sprite2D" type="Sprite2D" parent="Visual"]
-position = Vector2(0, -8)
-texture = ExtResource("3_sprite")
+[node name="Animator" type="AnimatedSprite2D" parent="Visual" node_paths=PackedStringArray("controller")]
+position = Vector2(0, -12)
+script = ExtResource("3_anim")
+controller = NodePath("../..")
 
 [node name="Light" type="PointLight2D" parent="."]
-position = Vector2(0, -8)
+position = Vector2(0, -10)
 color = Color(1, 0.86, 0.6, 1)
 energy = 0.55
 texture = SubResource("GradientTexture2D_light")

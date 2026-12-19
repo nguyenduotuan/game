@@ -21,6 +21,7 @@ func _run() -> void:
 	_test_project_settings()
 	_test_input_actions()
 	await _test_cat_movement()
+	await _test_cat_animation()
 	await _test_hold_to_jump()
 	await _test_hub_environment()
 	await _test_scene_flow()
@@ -89,6 +90,71 @@ func _test_cat_movement() -> void:
 	for i in 5:
 		await physics_frame
 	_check(cat.get_node("Visual").scale.x < 0.0, "cat visual flips when moving left")
+
+	world.queue_free()
+	await process_frame
+
+
+func _test_cat_animation() -> void:
+	print("Cat animation")
+	var frames := CatAnimator.new()._build_frames()
+	var sheet := CatAnimator.SHEET.get_image()
+	var all_frames_drawn := true
+	for animation_name: StringName in CatAnimator.ANIMATIONS:
+		var info: Array = CatAnimator.ANIMATIONS[animation_name]
+		all_frames_drawn = all_frames_drawn and frames.get_frame_count(animation_name) == info[1]
+		for column: int in info[1]:
+			var cell := sheet.get_region(Rect2i(column * 32, info[0] * 24, 32, 24))
+			all_frames_drawn = all_frames_drawn and not cell.is_invisible()
+	_check(all_frames_drawn, "every animation frame is sliced and drawn")
+
+	var world := Node2D.new()
+	var floor_body := StaticBody2D.new()
+	var floor_shape := CollisionShape2D.new()
+	var rectangle := RectangleShape2D.new()
+	rectangle.size = Vector2(1000, 20)
+	floor_shape.shape = rectangle
+	floor_body.add_child(floor_shape)
+	floor_body.position = Vector2(0, 10)
+	world.add_child(floor_body)
+	var cat := (load("res://scenes/player/cat.tscn") as PackedScene).instantiate() as CatController
+	cat.get_node("LocalInput").free() # drive the cat directly
+	var animator := cat.get_node("Visual/Animator") as CatAnimator
+	animator.rest_delay = 1.0
+	cat.position = Vector2(0, -2)
+	world.add_child(cat)
+	root.add_child(world)
+
+	for i in 25: # lets the short spawn drop and its landing animation finish
+		await physics_frame
+	_check(animator.animation == &"idle", "cat plays idle when standing")
+
+	for i in 100:
+		await physics_frame
+	var rest_names: Array[StringName] = [&"sit_down", &"sit_idle", &"lay_down", &"lay_idle"]
+	_check(animator.animation in rest_names, "cat sits or lies down after the idle delay (%s)" % animator.animation)
+	for i in 80:
+		await physics_frame
+	_check(animator.animation in [&"sit_idle", &"lay_idle"], "rest transition ends in its looping pose (%s)" % animator.animation)
+
+	cat.move_direction = 1.0
+	for i in 40:
+		await physics_frame
+	_check(animator.animation == &"run", "cat runs at full speed and stops resting")
+
+	cat.move_direction = 0.0
+	cat.jump_requested = true
+	for i in 6:
+		await physics_frame
+	_check(animator.animation == &"jump_up", "cat plays jump_up while rising")
+	var saw_fall := false
+	var saw_land := false
+	for i in 80:
+		await physics_frame
+		saw_fall = saw_fall or animator.animation == &"fall"
+		saw_land = saw_land or animator.animation == &"land"
+	_check(saw_fall, "cat plays fall while descending")
+	_check(saw_land, "cat plays land after touching the ground")
 
 	world.queue_free()
 	await process_frame

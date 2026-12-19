@@ -7,7 +7,6 @@ Everything here is original, procedurally drawn work released under CC0, so it
 can be replaced or deleted freely. Output files:
   assets/tilesets/forest_cave_tiles.png      4x2 atlas of 16x16 tiles
   assets/backgrounds/bg_far.png / bg_mid.png / bg_near.png   480x270, tile horizontally
-  assets/sprites/cat_placeholder.png         16x16 cat facing right
 """
 import math
 import random
@@ -253,39 +252,9 @@ def make_near():
     img.save("assets/backgrounds/bg_near.png")
 
 
-# ---------------------------------------------------------------- cat
-
-def make_cat():
-    cat = new_image(16, 16)
-
-    def rect(x0, y0, x1, y1, color):
-        for y in range(y0, y1 + 1):
-            for x in range(x0, x1 + 1):
-                put(cat, x, y, color)
-
-    rect(4, 7, 11, 11, CAT_ORANGE)        # body
-    rect(5, 12, 10, 12, CAT_BELLY)        # belly
-    rect(9, 4, 14, 9, CAT_ORANGE)         # head
-    for x, y in ((9, 3), (9, 2), (10, 3), (13, 3), (13, 2), (12, 3)):
-        put(cat, x, y, CAT_ORANGE)        # ears
-    rect(4, 12, 5, 14, CAT_ORANGE)        # back leg
-    rect(10, 12, 11, 14, CAT_ORANGE)      # front leg
-    rect(7, 12, 8, 14, CAT_STRIPE)        # far legs
-    for x, y in ((2, 11), (1, 10), (1, 9), (1, 8), (2, 7), (3, 6)):
-        put(cat, x, y, CAT_ORANGE)        # tail
-    put(cat, 3, 6, CAT_STRIPE)
-    for x, y in ((5, 7), (7, 7), (9, 7), (6, 8), (10, 5), (12, 5)):
-        put(cat, x, y, CAT_STRIPE)        # stripes
-    put(cat, 12, 6, CAT_EYE)
-    put(cat, 14, 7, CAT_NOSE)
-    add_outline(cat)
-    cat.save("assets/sprites/cat_placeholder.png")
-
-
 if __name__ == "__main__":
     make_tileset()
     make_far()
     make_mid()
     make_near()
-    make_cat()
     print("placeholder art generated")

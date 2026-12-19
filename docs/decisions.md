@@ -356,7 +356,7 @@ Build and test on the actual PC and mobile target devices. Downloadable tester b
 ### TD-035 — Input and movement separation
 
 **Status:** Accepted (2026-12-19)  
-**Decision:** `CatController` only simulates movement from `move_direction` and `jump_requested`. `LocalCatInput` reads Input Map actions and feeds the controller; remote cats will not have it. Touch controls (`TouchJoystick`, `TouchActionButton`) only press Input Map actions.
+**Decision:** `CatController` only simulates movement from `move_direction` and `jump_requested`. `LocalCatInput` reads Input Map actions and feeds the controller; remote cats will not have it. Touch controls (`TouchJoystick`, `TouchActionButton`) only press Input Map actions. `CatAnimator` selects animations from the controller's state and never writes to it. Holding the `jump` action re-requests a jump every physics tick, so the cat re-jumps on each landing.
 
 ### TD-036 — Visual pipeline and placeholder art
 
