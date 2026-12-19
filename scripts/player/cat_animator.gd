@@ -24,6 +24,7 @@ const ANIMATIONS: Dictionary = {
 	&"lay_idle": [9, 8, 3.0, true],
 	&"shake": [10, 10, 16.0, false],
 	&"attack": [11, 6, 18.0, false],
+	&"sprint": [12, 8, 22.0, true],
 }
 const REST_POSES: Array[StringName] = [&"sit", &"lay"]
 const MIN_MOVING_SPEED := 4.0
@@ -77,7 +78,10 @@ func _update_grounded(delta: float) -> void:
 	if speed > MIN_MOVING_SPEED or not is_zero_approx(controller.move_direction):
 		_idle_time = 0.0
 		_resting = false
-		if speed >= controller.walk_speed * run_speed_ratio:
+		if controller.sprint_requested and speed > controller.walk_speed * 1.1:
+			speed_scale = 1.0
+			_play(&"sprint")
+		elif speed >= controller.walk_speed * run_speed_ratio:
 			speed_scale = 1.0
 			_play(&"run")
 		else:

@@ -176,6 +176,25 @@ def walk_pose(phase, run):
     return make_pose((10.3, 13.2 + dy), (21.2, 13.0 + dy), (26.6, 9.0 + dy + 0.3 * sway), feet, tail, ear=(0.3, 0.0))
 
 
+def sprint_pose(phase):
+    """Stretched, low gallop: longer strides, higher lift, tail streaming behind."""
+    amp, lift, stance = 6.2, 4.2, 0.4
+
+    def foot(base_x, offset):
+        u = (phase + offset) % 1.0
+        if u < stance:
+            return (base_x + amp - 2 * amp * (u / stance), GROUND)
+        v = (u - stance) / (1 - stance)
+        return (base_x - amp + 2 * amp * v, GROUND - lift * math.sin(math.pi * v))
+
+    feet = {"nf": foot(23.6, 0.0), "fh": foot(11.4, 0.0), "ff": foot(20.6, 0.5), "nh": foot(8.2, 0.5)}
+    dy = -1.4 * math.cos(4 * math.pi * (phase - 0.31)) + 1.0
+    sway = math.sin(2 * math.pi * phase)
+    tail = tail_points(p1=(3.2, 13.6), p2=(1.8, 13.0 + sway * 0.6), p3=(0.9, 12.4 + sway * 1.2))
+    return make_pose((9.0, 14.8 + dy), (22.6, 13.8 + dy), (28.6, 11.6 + dy + 0.4 * sway), feet, tail,
+                     ear=(1.6, 0.0), hr=3.8, sr=4.3)
+
+
 JUMP_UP = [
     make_pose((9.6, 14.2), (21.4, 11.6), (27.2, 7.2),
               {"nh": (5.2, 21.0), "fh": (8.4, 20.2), "nf": (28.4, 15.8), "ff": (25.8, 16.6)},
@@ -288,6 +307,7 @@ ANIMATIONS = {
     "lay_idle": (3.0, True, [lay_idle_pose(i) for i in range(8)]),
     "shake": (16.0, False, [shake_pose(i) for i in range(10)]),
     "attack": (18.0, False, [attack_pose(i) for i in range(6)]),
+    "sprint": (22.0, True, [sprint_pose(i / 8) for i in range(8)]),
 }
 
 

@@ -19,8 +19,9 @@ const ACTION := &"primary_attack"
 ## Optional: gets experience for kills.
 @export var vitals: CatVitals
 @export var damage: int = 1
-@export var reach: float = 24.0
-@export var height: float = 20.0
+@export var reach: float = 28.0
+## Covers the body and reaches a little below the feet and above the head, so low animals can be hit.
+@export var height: float = 36.0
 @export var cooldown: float = 0.42
 ## Seconds from the button press to the paw landing.
 @export var strike_delay: float = 0.13
@@ -50,7 +51,8 @@ func _physics_process(delta: float) -> void:
 func start_attack() -> void:
 	_cooldown_left = cooldown
 	attack_started.emit()
-	CombatFx.slash(visual, Vector2(17.0, -9.0))
+	var slash := CombatFx.slash(visual, Vector2(19.0, -8.0))
+	slash.scale = Vector2(1.15, 1.6)
 	get_tree().create_timer(strike_delay).timeout.connect(_strike)
 
 
@@ -69,7 +71,7 @@ func _strike() -> void:
 	if facing == 0.0:
 		facing = 1.0
 	var origin := controller.global_position
-	var zone := Rect2(origin + Vector2(-5.0 if facing > 0.0 else -reach + 5.0, -height - 2.0), Vector2(reach, height))
+	var zone := Rect2(origin + Vector2(-5.0 if facing > 0.0 else -reach + 5.0, -height + 8.0), Vector2(reach, height))
 	var hits := 0
 	var kills := 0
 	for node: Node in get_tree().get_nodes_in_group(AnimalHealth.GROUP):

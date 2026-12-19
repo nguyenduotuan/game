@@ -81,6 +81,42 @@ script = ExtResource("3_button")
 action = &"ability_primary"
 label_text = "SKILL"
 
+[node name="DashButton" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -184
+offset_top = -48
+offset_right = -140
+offset_bottom = -4
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("3_button")
+action = &"dash"
+label_text = "DASH"
+
+[node name="SprintButton" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -196
+offset_top = -108
+offset_right = -148
+offset_bottom = -60
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("3_button")
+action = &"sprint"
+label_text = "RUN"
+
 [node name="MenuButton" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 1
@@ -95,3 +131,34 @@ mouse_filter = 2
 script = ExtResource("3_button")
 action = &"pause"
 label_text = "MENU"
+
+[node name="BagButton" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 0
+offset_left = 8.0
+offset_top = 24.0
+offset_right = 52.0
+offset_bottom = 68.0
+mouse_filter = 2
+script = ExtResource("3_button")
+action = &"inventory"
+label_text = "BAG"
+
+[node name="InteractButton" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -188.0
+offset_top = -84.0
+offset_right = -144.0
+offset_bottom = -40.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("3_button")
+action = &"interact"
+label_text = "USE"

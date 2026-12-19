@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hub/teleporter.gd" id="1_tele"]
+[ext_resource type="Texture2D" path="res://assets/sprites/teleporter.png" id="2_sheet"]
+[ext_resource type="PackedScene" path="res://scenes/hub/glow_light.tscn" id="3_glow"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_close"]
+size = Vector2(28, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_near"]
+size = Vector2(112, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_stone"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_glyph"]
+atlas = ExtResource("2_sheet")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_shadow"]
+atlas = ExtResource("2_sheet")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
+blend_mode = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_prompt"]
+bg_color = Color(0.09, 0.13, 0.14, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.6, 0.95, 0.9, 1)
+
+[node name="Teleporter" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_tele")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -10)
+shape = SubResource("RectangleShape2D_close")
+
+[node name="NearZone" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NearZone"]
+position = Vector2(0, -12)
+shape = SubResource("RectangleShape2D_near")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+position = Vector2(0, -16)
+texture = SubResource("AtlasTexture_shadow")
+
+[node name="Rune" type="Node2D" parent="."]
+
+[node name="Stone" type="Sprite2D" parent="Rune"]
+position = Vector2(0, -16)
+texture = SubResource("AtlasTexture_stone")
+
+[node name="Glyph" type="Sprite2D" parent="Rune"]
+modulate = Color(1, 1, 1, 0.2)
+material = SubResource("CanvasItemMaterial_add")
+position = Vector2(0, -16)
+texture = SubResource("AtlasTexture_glyph")
+
+[node name="GlowLight" parent="Rune" instance=ExtResource("3_glow")]
+position = Vector2(0, -16)
+color = Color(0.5, 1, 0.95, 1)
+base_energy = 0.0
+pulse_amount = 0.0
+texture_scale = 1.2
+
+[node name="Prompt" type="Node2D" parent="."]
+position = Vector2(0, -58)
+
+[node name="Key" type="Label" parent="Prompt"]
+offset_left = -20.0
+offset_right = 20.0
+offset_bottom = 14.0
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxFlat_prompt")
+text = "E"
+horizontal_alignment = 1
+vertical_alignment = 1

@@ -63,7 +63,37 @@ def star():
     return outline(img)
 
 
+def fish_body(palette):
+    body, belly, fin, scale, eye = palette
+    img = Image.new("RGBA", (8, 4), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse((0, 0, 5, 3), fill=body)
+    d.polygon([(5, 1), (7, 0), (7, 3)], fill=fin)
+    for x in range(1, 5):
+        img.putpixel((x, 3), belly)
+    img.putpixel((3, 1), scale)
+    img.putpixel((1, 1), eye)
+    return outline(img)
+
+
+FULL = ((92, 170, 214, 255), (206, 236, 240, 255), (58, 118, 176, 255), (130, 196, 230, 255), (14, 22, 24, 255))
+EMPTY = ((44, 62, 70, 200), (58, 78, 86, 200), (36, 50, 58, 200), (52, 72, 80, 200), (30, 42, 48, 200))
+
+
+def fish_state(kind):
+    full, empty = fish_body(FULL), fish_body(EMPTY)
+    if kind == "full":
+        return full
+    if kind == "empty":
+        return empty
+    half = empty.copy()
+    half.paste(full.crop((0, 0, 5, full.height)), (0, 0))
+    return half
+
+
 if __name__ == "__main__":
     for name, make in (("heart", heart), ("fish", fish), ("star", star)):
         make().save(f"assets/ui/icon_{name}.png")
+    for kind in ("full", "half", "empty"):
+        fish_state(kind).save(f"assets/ui/fish_{kind}.png")
     print("hud icons generated")

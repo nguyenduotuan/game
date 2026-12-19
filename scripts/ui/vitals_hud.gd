@@ -1,14 +1,13 @@
 class_name VitalsHud
-extends PanelContainer
+extends MarginContainer
 ## Shows a cat's health, hunger and experience. Presentation only: it listens to
 ## a CatVitals and never changes it.
 
 const HUNGRY_RATIO := 0.25
 
 @onready var _health_bar: PixelBar = %HealthBar
-@onready var _hunger_bar: PixelBar = %HungerBar
+@onready var _hunger_bar: FishMeter = %HungerBar
 @onready var _xp_bar: PixelBar = %XpBar
-@onready var _level_label: Label = %LevelLabel
 @onready var _status_label: Label = %StatusLabel
 
 
@@ -21,6 +20,7 @@ func bind(vitals: CatVitals) -> void:
 
 func _on_health_changed(current: float, maximum: float) -> void:
 	_health_bar.set_ratio(current / maximum)
+	_health_bar.text = "%d/%d" % [ceili(current), ceili(maximum)]
 	_health_bar.alert = current < maximum and _hunger_bar.alert
 
 
@@ -38,4 +38,4 @@ func _on_hunger_changed(current: float, maximum: float) -> void:
 
 func _on_xp_changed(xp: int, needed: int, level: int) -> void:
 	_xp_bar.set_ratio(float(xp) / needed)
-	_level_label.text = "LV%d" % level
+	_xp_bar.text = "LV%d" % level

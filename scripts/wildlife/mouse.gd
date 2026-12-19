@@ -19,9 +19,9 @@ const ANIMATIONS := {
 	&"sit": [3, 0, 4, 4.0, true], &"emerge": [4, 0, 5, 9.0, false], &"duck": [5, 0, 5, 14.0, false],
 }
 
-const WALK_SPEED := 38.0
-const DASH_SPEED := 85.0
-const FLEE_SPEED := 135.0 # faster than the cat's top speed
+const WALK_SPEED := 30.0
+const DASH_SPEED := 68.0
+const FLEE_SPEED := 120.0 # faster than the cat walks
 const ALERT_DISTANCE := 56.0
 const SAFE_DISTANCE := 96.0 # a mouse only comes out while the cat is farther than this
 const LEASH := 450.0 # how far from its burrow a mouse may roam
@@ -216,7 +216,7 @@ func _on_died(direction: Vector2) -> void:
 	_airborne = false
 	_sprite.flip_v = true
 	_dead_mark.visible = true
-	_dead_mark.position = _sprite.position + Vector2(2.9 * (-1.0 if _sprite.flip_h else 1.0), -0.4)
+	_dead_mark.position = _sprite.position + Vector2(4.1 * (-1.0 if _sprite.flip_h else 1.0), -0.6)
 	_corpse_time = CORPSE_SECONDS
 
 
@@ -239,7 +239,7 @@ func _update_death(delta: float) -> void:
 				_sprite.flip_v = true
 				_dead_mark.visible = true
 				var flip_x := -1.0 if _sprite.flip_h else 1.0
-				_dead_mark.position = _sprite.position + Vector2(2.9 * flip_x, -0.4)
+				_dead_mark.position = _sprite.position + Vector2(4.1 * flip_x, -0.6)
 		elif global_position.y > 400.0:
 			_remove()
 		return

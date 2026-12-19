@@ -21,7 +21,8 @@ func _ready() -> void:
 	var strength: float = get_meta(&"strength", 1.0)
 	_sprite.sprite_frames = _build_frames(1 if strength >= BIG_STRENGTH else 0)
 	_sprite.play(&"splash")
-	_droplets.amount = clampi(int(8 + strength * 10), 8, 22)
+	scale = Vector2.ONE * 0.8
+	_droplets.amount = clampi(int(6 + strength * 8), 6, 18)
 	_droplets.initial_velocity_min = 35.0 * strength
 	_droplets.initial_velocity_max = 85.0 * strength
 	_droplets.emitting = true

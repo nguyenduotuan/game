@@ -147,7 +147,7 @@ Adding a class should not require modifying the core movement controller.
 **Status:** Accepted  
 **Decision:** Start with classic 2D platformer movement.
 
-Initial scope: horizontal movement, jumping, gravity, falling and collision. More advanced movement such as climbing, dashing or swimming is deferred until a game mode needs it.
+Initial scope: horizontal movement, jumping, gravity, falling and collision. Jump reach depends on take-off speed: a walking jump is smaller (~32 px high, ~45 px far), a sprint jump is full size (~40 px high, ~80 px far) and a jump during a dash lunges furthest (~125 px). Sprint (hold Shift, `sprint` action) and a short dash on a cooldown (L, `dash` action) were added on request, both driven through `CatController` intents (`sprint_requested`, `dash_requested`). More advanced movement such as climbing or swimming is deferred until a game mode needs it.
 
 ### TD-012 — Combat
 
@@ -375,6 +375,8 @@ Build and test on the actual PC and mobile target devices. Downloadable tester b
 
 **Related tuning:** The cat's jump apex is about 40 px (2.5 tiles) so that 2-tile steps in the 16 px grid are reachable.
 
+**Hub and world (2026-12-19):** Pressing Play shows a flat `Hub` (`scenes/hub/hub.tscn`) built from the same assets as the former test level, which was moved unchanged in behavior to `World` (`scenes/world/world.tscn`, with the pond and `WaterZone`/`WaterSplash` under `scenes/world/` and `scripts/world/`). The hub teleporter opens the game mode menu and its Infinite card loads the world (`Main` owns the switching).
+
 **Consequence:** Light/particle effects use the Compatibility renderer (TD-033); check their performance on low-end phones.
 
 ### TD-037 — Vitals: health, hunger and experience
@@ -389,8 +391,6 @@ Build and test on the actual PC and mobile target devices. Downloadable tester b
 - Reaching zero health emits `died` once; no death handling exists yet. XP and levels are data only (level needs 100 + 50 per level); nothing awards XP yet and there is no way to eat yet (`restore_hunger()` is the hook).
 
 **Consequences:** In multiplayer the host must own these numbers (TD-016); the HUD stays local. Vitals reset whenever the world scene reloads because there is no saving yet.
-
-## 12. Deferred features
 
 ### TD-038 — Ambient wildlife (mice, birds, fish)
 

@@ -16,27 +16,9 @@ script = ExtResource("1_wild")
 position = Vector2(80, 224)
 
 [node name="Hole2" parent="Holes" instance=ExtResource("2_hole")]
-position = Vector2(236, 224)
+position = Vector2(752, 224)
 
 [node name="Hole3" parent="Holes" instance=ExtResource("2_hole")]
 position = Vector2(320, 224)
-
-[node name="Hole4" parent="Holes" instance=ExtResource("2_hole")]
-position = Vector2(184, 192)
-
-[node name="Hole5" parent="Holes" instance=ExtResource("2_hole")]
-position = Vector2(264, 160)
-
-[node name="Hole6" parent="Holes" instance=ExtResource("2_hole")]
-position = Vector2(490, 224)
-
-[node name="Hole7" parent="Holes" instance=ExtResource("2_hole")]
-position = Vector2(520, 176)
-
-[node name="Hole8" parent="Holes" instance=ExtResource("2_hole")]
-position = Vector2(572, 224)
-
-[node name="Hole9" parent="Holes" instance=ExtResource("2_hole")]
-position = Vector2(752, 224)
 
 [node name="Birds" type="Node2D" parent="."]

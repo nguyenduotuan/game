@@ -8,18 +8,20 @@
 script = ExtResource("1_mouse")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
-position = Vector2(0, -6)
+position = Vector2(0, -4.2)
+scale = Vector2(0.7, 0.7)
 
 [node name="DeadMark" type="Sprite2D" parent="."]
 visible = false
 z_index = 1
+scale = Vector2(0.7, 0.7)
 texture = ExtResource("3_x")
 
 [node name="Health" type="Node" parent="." node_paths=PackedStringArray("sprite")]
 script = ExtResource("2_health")
 max_health = 2
 xp_reward = 10
-hit_offset = Vector2(0, -5)
-hit_radius = 6.0
+hit_offset = Vector2(0, -3.5)
+hit_radius = 4.0
 sprite = NodePath("../Sprite")
 debris_color = Color(0.78, 0.68, 0.6, 1)

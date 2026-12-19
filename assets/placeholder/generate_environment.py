@@ -623,6 +623,140 @@ def make_splash():
     sheet.save("assets/sprites/water_splash.png")
 
 
+RUNE_GLYPH = [
+    "....#....",
+    "...#.#...",
+    "..#...#..",
+    "...#.#...",
+    "....#....",
+    "....#....",
+    ".#..#..#.",
+    "..#.#.#..",
+    "...###...",
+    "....#....",
+    "....#....",
+    "..#####..",
+]
+
+
+def make_teleporter():
+    """teleporter.png: three 32 x 32 cells in one row, all bottom-centred.
+    0 = standing rune stone with the glyph carved in, 1 = the glyph alone in
+    glowing cyan (drawn additively and faded by the game), 2 = ground shadow."""
+    bright, white = (96, 232, 222), (226, 255, 250)
+    glyph_x, glyph_y = 12, 13
+    glyph = {(glyph_x + x, glyph_y + y): x == 4
+             for y, row in enumerate(RUNE_GLYPH) for x, c in enumerate(row) if c == "#"}
+    sheet = Image.new("RGBA", (3 * 32, 32), (0, 0, 0, 0))
+
+    stone = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    for y in range(2, 32):
+        if y < 12:
+            half = 0.8 + (y - 2) * 0.8
+        elif y < 24:
+            half = 8.8
+        else:
+            half = 8.8 - (y - 24) * 0.55
+        for x in range(32):
+            dx = x - 15.5
+            if abs(dx) > half:
+                continue
+            edge = abs(dx) > half - 1 or y == 31
+            shade = STONE_LIGHT if dx < -half + 2.5 and y > 6 else STONE[int(h01(x, y, 3) * 3)]
+            put(stone, x, y, STONE_RIM if edge else shade)
+    for pos in glyph:
+        put(stone, *pos, STONE_RIM)
+    sheet.paste(stone, (0, 0))
+
+    glow = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    for (x, y) in glyph:
+        for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if (nx, ny) not in glyph:
+                put(glow, nx, ny, (*bright, 110))
+    for (x, y), is_axis in glyph.items():
+        put(glow, x, y, white if is_axis else bright)
+    sheet.paste(glow, (32, 0))
+
+    shadow = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    for y in range(32):
+        for x in range(32):
+            if ((x - 15.5) / 11.0) ** 2 + ((y - 29.5) / 2.5) ** 2 <= 1.0:
+                put(shadow, x, y, (0, 0, 0, 90))
+    sheet.paste(shadow, (64, 0))
+    sheet.save("assets/sprites/teleporter.png")
+
+
+HUB_LEAF_TONES = ((98, 192, 124), (60, 148, 98), (38, 104, 78), (24, 72, 62))
+HUB_TRUNK_TONES = ((52, 96, 74), (96, 146, 108), (30, 62, 52))
+BUSH_TONES = ((112, 208, 132), (66, 160, 100), (40, 112, 82), (26, 78, 64))
+
+
+def make_hub_trees():
+    """tree_a/b/c.png: 128 x 220 trunk-and-crown sprites for the hub's mid layer.
+    The trunk base is the bottom edge, centred horizontally."""
+    pal = palette(0.04, HUB_TRUNK_TONES, HUB_LEAF_TONES)
+    for name, trunk_w, top, rx, ry, crowns, seed in (
+        ("tree_a", 16, 64, 34, 24, 5, 21), ("tree_b", 20, 50, 38, 26, 5, 37), ("tree_c", 12, 80, 28, 20, 4, 53),
+    ):
+        img = Image.new("RGBA", (128, 220), (0, 0, 0, 0))
+        tree(img, 64, 218, top, trunk_w, pal, seed, rx, ry, crowns)
+        img.save("assets/sprites/%s.png" % name)
+
+
+def make_hub_bushes():
+    """bush_a/b/c.png: leafy bushes, bottom-centred; c carries berries."""
+    for name, w, h, blobs, seed in (("bush_a", 56, 34, 4, 61), ("bush_b", 40, 26, 3, 67), ("bush_c", 72, 42, 5, 73)):
+        img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        rng = random.Random(seed)
+        for i in range(blobs):
+            rx, ry = w * rng.uniform(0.2, 0.32), h * rng.uniform(0.26, 0.38)
+            foliage(img, rx + (w - 2 * rx) * i / max(blobs - 1, 1), h - ry - rng.randint(0, 4), rx, ry, BUSH_TONES, seed + i * 5)
+        for _ in range(4):  # fern tips
+            fx = rng.randint(4, w - 5)
+            lean = rng.choice((-1, 1))
+            for i in range(rng.randint(8, 13)):
+                put(img, fx + int(lean * i * 0.5), h - 3 - i, BUSH_TONES[1] if i % 3 else BUSH_TONES[0])
+        if name == "bush_c":
+            for _ in range(9):
+                bx, by = rng.randint(10, w - 11), rng.randint(h // 3, h - 8)
+                if img.getpixel((bx, by))[3]:
+                    put(img, bx, by, (226, 72, 82))
+                    put(img, bx + 1, by, (150, 40, 60))
+        img.save("assets/sprites/%s.png" % name)
+
+
+def make_forest_edge():
+    """forest_edge.png: 120 x 228 thicket for the left edge of the hub (flip it
+    for the right edge). Solid at the map edge, dithered into transparency toward
+    the playable area, with a ragged bush hem along the bottom."""
+    w, h = 120, 228
+    rng = random.Random(9)
+    img = Image.new("RGBA", (w, h), (10, 32, 30, 255))
+    dark = palette(0.1, TRUNK_TONES, LEAF_TONES)
+    bright = palette(0.04, HUB_TRUNK_TONES, HUB_LEAF_TONES)
+    for x, top, tw, pal, seed in ((14, 8, 22, dark, 301), (46, 20, 18, dark, 307), (72, 14, 20, bright, 311), (96, 30, 14, bright, 313)):
+        tree(img, x, h - 2, top, tw, pal, seed, 26, 20, 4)
+    for _ in range(70):  # leaf mass, brighter toward the playable side
+        x, y = rng.randint(0, 104), rng.randint(10, h - 14)
+        tones = HUB_LEAF_TONES if x > 54 and rng.random() < 0.55 else LEAF_TONES
+        foliage(img, x, y, rng.randint(9, 16), rng.randint(8, 14), tones, rng.randint(0, 999))
+    reach = lambda y: 74 + 10 * math.sin(y * 0.09) + 6 * math.sin(y * 0.31 + 1)
+    for y in range(h):  # dithered inner edge
+        for x in range(w):
+            t = (x - reach(y)) / 40.0
+            if t > 0 and (t >= 1 or 1 - t <= (BAYER[y % 4][x % 4] + 0.5) / 16):
+                img.putpixel((x, y), (0, 0, 0, 0))
+    for _ in range(36):  # bush hem
+        foliage(img, rng.randint(0, 72), h - rng.randint(5, 20), rng.randint(8, 14), rng.randint(7, 12), BUSH_TONES, rng.randint(0, 999))
+    for _ in range(22):  # hanging vines
+        vx = rng.randint(3, 104)
+        for y in range(rng.randint(30, 110)):
+            put(img, vx, y, (24, 84, 62))
+            if y % 5 == 2:
+                put(img, vx + 1, y, (96, 170, 100))
+    img.save("assets/sprites/forest_edge.png")
+
+
 if __name__ == "__main__":
     make_tileset()
     make_far()
@@ -634,4 +768,8 @@ if __name__ == "__main__":
     make_rays()
     make_leaf()
     make_splash()
+    make_teleporter()
+    make_hub_trees()
+    make_hub_bushes()
+    make_forest_edge()
     print("environment art generated")

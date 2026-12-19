@@ -5,7 +5,7 @@ extends Area2D
 
 signal splashed(world_position: Vector2, strength: float)
 
-const SPLASH_SCENE: PackedScene = preload("res://scenes/hub/water_splash.tscn")
+const SPLASH_SCENE: PackedScene = preload("res://scenes/world/water_splash.tscn")
 const MIN_SPLASH_GAP_MSEC := 120
 
 ## World y of the water surface, where splashes appear.

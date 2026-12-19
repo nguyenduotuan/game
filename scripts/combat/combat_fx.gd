@@ -23,8 +23,8 @@ static func hit_sound(parent: Node, world_position: Vector2) -> void:
 
 
 ## The cat's claw swipe, in the local space of `parent` (so it mirrors with the cat).
-static func slash(parent: Node2D, local_position: Vector2) -> void:
-	_one_shot(parent, SLASH_SHEET, Vector2i(32, 24), 4, 24.0, local_position)
+static func slash(parent: Node2D, local_position: Vector2) -> AnimatedSprite2D:
+	return _one_shot(parent, SLASH_SHEET, Vector2i(32, 24), 4, 24.0, local_position)
 
 
 static func spark(parent: Node, world_position: Vector2, big: bool) -> void:

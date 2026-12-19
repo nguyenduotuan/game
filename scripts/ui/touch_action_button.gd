@@ -8,7 +8,18 @@ extends Control
 var _finger: int = -1
 
 
+func _ready() -> void:
+	# A hidden button must not keep an action held or react to touches.
+	visibility_changed.connect(_on_visibility_changed)
+
+
+func _on_visibility_changed() -> void:
+	if _finger != -1 and not is_visible_in_tree():
+		_release()
+
 func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree():
+		return
 	if event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
 		if touch.pressed and _finger == -1 and get_global_rect().has_point(touch.position):

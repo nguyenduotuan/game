@@ -84,7 +84,7 @@ The roadmap prioritizes working, testable milestones. The first game mode is not
 ## Phase 6 — Polish and expansion
 
 - [ ] Improve visual consistency and animation quality.
-- [ ] Add sound effects and music.
+- [ ] Add sound effects and music. (Looping background music track added; sound effects and volume settings pending.)
 - [ ] Improve accessibility and settings.
 - [ ] Test performance and usability on target devices.
 - [ ] Add further cat classes.

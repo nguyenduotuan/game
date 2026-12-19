@@ -1,0 +1,330 @@
+[gd_scene load_steps=26 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/game_mode_menu.gd" id="1_menu"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_mode_menu.png" id="2_bg"]
+[ext_resource type="Texture2D" path="res://assets/ui/mode_menu/card_active.png" id="3_card"]
+[ext_resource type="Texture2D" path="res://assets/ui/mode_menu/card_active_hover.png" id="4_card_hover"]
+[ext_resource type="Texture2D" path="res://assets/ui/mode_menu/card_active_pressed.png" id="5_card_pressed"]
+[ext_resource type="Texture2D" path="res://assets/ui/mode_menu/card_focus.png" id="6_card_focus"]
+[ext_resource type="Texture2D" path="res://assets/ui/mode_menu/card_locked_rust.png" id="7_rust"]
+[ext_resource type="Texture2D" path="res://assets/ui/mode_menu/card_locked_ochre.png" id="8_ochre"]
+[ext_resource type="Texture2D" path="res://assets/ui/mode_menu/card_locked_plum.png" id="9_plum"]
+[ext_resource type="Texture2D" path="res://assets/ui/mode_menu/emblem_infinity.png" id="10_infinity"]
+[ext_resource type="Texture2D" path="res://assets/ui/mode_menu/emblem_lock.png" id="11_lock"]
+[ext_resource type="Texture2D" path="res://assets/ui/mode_menu/emblem_diamond.png" id="12_diamond"]
+[ext_resource type="Texture2D" path="res://assets/ui/mode_menu/emblem_star.png" id="13_star"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_title"]
+font_size = 16
+font_color = Color(0.839, 0.549, 0.275, 1)
+shadow_size = 0
+shadow_color = Color(0.039, 0.024, 0.02, 1)
+shadow_offset = Vector2(2, 2)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_card"]
+texture = ExtResource("3_card")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_hover"]
+texture = ExtResource("4_card_hover")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_pressed"]
+texture = ExtResource("5_card_pressed")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_focus"]
+texture = ExtResource("6_card_focus")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_back"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.102, 0.063, 0.043, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.478, 0.29, 0.149, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_back_hover"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.165, 0.098, 0.063, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.725, 0.427, 0.2, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_back_pressed"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.063, 0.039, 0.027, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.839, 0.549, 0.275, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_back_focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.839, 0.549, 0.275, 1)
+anti_aliasing = false
+
+[node name="GameModeMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_bg")
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Column" type="VBoxContainer" parent="Center"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Center/Column"]
+layout_mode = 2
+text = "Select Mode"
+label_settings = SubResource("LabelSettings_title")
+horizontal_alignment = 1
+
+[node name="Cards" type="HBoxContainer" parent="Center/Column"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="InfiniteButton" type="Button" parent="Center/Column/Cards"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 150)
+layout_mode = 2
+theme_override_styles/focus = SubResource("StyleBoxTexture_focus")
+theme_override_styles/hover = SubResource("StyleBoxTexture_hover")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_pressed")
+theme_override_styles/normal = SubResource("StyleBoxTexture_card")
+
+[node name="Margin" type="MarginContainer" parent="Center/Column/Cards/InfiniteButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 22
+
+[node name="Content" type="VBoxContainer" parent="Center/Column/Cards/InfiniteButton/Margin"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Center/Column/Cards/InfiniteButton/Margin/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.18, 0.11, 0.063, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+text = "Infinite"
+horizontal_alignment = 1
+
+[node name="EmblemCenter" type="CenterContainer" parent="Center/Column/Cards/InfiniteButton/Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+size_flags_vertical = 3
+
+[node name="Emblem" type="TextureRect" parent="Center/Column/Cards/InfiniteButton/Margin/Content/EmblemCenter"]
+self_modulate = Color(0.18, 0.11, 0.063, 1)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("10_infinity")
+
+[node name="Status" type="Label" parent="Center/Column/Cards/InfiniteButton/Margin/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.384, 0.22, 0.102, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+text = "Select"
+horizontal_alignment = 1
+
+[node name="PlaceholderRust" type="TextureRect" parent="Center/Column/Cards"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("7_rust")
+
+[node name="Margin" type="MarginContainer" parent="Center/Column/Cards/PlaceholderRust"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 22
+
+[node name="Content" type="VBoxContainer" parent="Center/Column/Cards/PlaceholderRust/Margin"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Center/Column/Cards/PlaceholderRust/Margin/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.557, 0.337, 0.27, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+text = "???"
+horizontal_alignment = 1
+
+[node name="EmblemCenter" type="CenterContainer" parent="Center/Column/Cards/PlaceholderRust/Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+size_flags_vertical = 3
+
+[node name="Emblem" type="TextureRect" parent="Center/Column/Cards/PlaceholderRust/Margin/Content/EmblemCenter"]
+self_modulate = Color(0.557, 0.337, 0.27, 1)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("11_lock")
+
+[node name="Status" type="Label" parent="Center/Column/Cards/PlaceholderRust/Margin/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.227, 0.188, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+text = "Locked"
+horizontal_alignment = 1
+
+[node name="PlaceholderOchre" type="TextureRect" parent="Center/Column/Cards"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("8_ochre")
+
+[node name="Margin" type="MarginContainer" parent="Center/Column/Cards/PlaceholderOchre"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 22
+
+[node name="Content" type="VBoxContainer" parent="Center/Column/Cards/PlaceholderOchre/Margin"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Center/Column/Cards/PlaceholderOchre/Margin/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.576, 0.49, 0.286, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+text = "???"
+horizontal_alignment = 1
+
+[node name="EmblemCenter" type="CenterContainer" parent="Center/Column/Cards/PlaceholderOchre/Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+size_flags_vertical = 3
+
+[node name="Emblem" type="TextureRect" parent="Center/Column/Cards/PlaceholderOchre/Margin/Content/EmblemCenter"]
+self_modulate = Color(0.576, 0.49, 0.286, 1)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("12_diamond")
+
+[node name="Status" type="Label" parent="Center/Column/Cards/PlaceholderOchre/Margin/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.337, 0.2, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+text = "Locked"
+horizontal_alignment = 1
+
+[node name="PlaceholderPlum" type="TextureRect" parent="Center/Column/Cards"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("9_plum")
+
+[node name="Margin" type="MarginContainer" parent="Center/Column/Cards/PlaceholderPlum"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 22
+
+[node name="Content" type="VBoxContainer" parent="Center/Column/Cards/PlaceholderPlum/Margin"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Center/Column/Cards/PlaceholderPlum/Margin/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.557, 0.416, 0.427, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+text = "???"
+horizontal_alignment = 1
+
+[node name="EmblemCenter" type="CenterContainer" parent="Center/Column/Cards/PlaceholderPlum/Margin/Content"]
+layout_mode = 2
+mouse_filter = 2
+size_flags_vertical = 3
+
+[node name="Emblem" type="TextureRect" parent="Center/Column/Cards/PlaceholderPlum/Margin/Content/EmblemCenter"]
+self_modulate = Color(0.557, 0.416, 0.427, 1)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("13_star")
+
+[node name="Status" type="Label" parent="Center/Column/Cards/PlaceholderPlum/Margin/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.298, 0.306, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+text = "Locked"
+horizontal_alignment = 1
+
+[node name="BackButton" type="Button" parent="Center/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 32)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.784, 0.612, 0.42, 1)
+theme_override_colors/font_focus_color = Color(0.949, 0.78, 0.58, 1)
+theme_override_colors/font_hover_color = Color(0.949, 0.78, 0.58, 1)
+theme_override_colors/font_pressed_color = Color(0.839, 0.549, 0.275, 1)
+theme_override_styles/focus = SubResource("StyleBoxFlat_back_focus")
+theme_override_styles/hover = SubResource("StyleBoxFlat_back_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_back_pressed")
+theme_override_styles/normal = SubResource("StyleBoxFlat_back")
+text = "Back"
