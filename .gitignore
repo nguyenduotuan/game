@@ -1,0 +1,11 @@
+# Godot generated caches and local state
+.godot/
+*.translation
+
+# Local tooling (e.g. downloaded Godot editor binary) and build output
+tools/
+build/
+export_presets.cfg.bak
+
+# OS files
+.DS_Store
