@@ -84,18 +84,18 @@ func _physics_process(delta: float) -> void:
 
 func _on_died(direction: Vector2) -> void:
 	_dead = true
-	_fall_velocity = Vector2(direction.x * 45.0 + _direction * _speed * 0.3, -35.0)
+	_fall_velocity = Vector2(direction.x * 20.0, 0.0)
 	_corpse_time = CORPSE_SECONDS
 	_sprite.play(&"tuck")
+	_sprite.flip_v = true
 
 
-## Tumbles down, lands belly-up with X eyes, then fades. Over water it just falls away.
+## Drops down, lands belly-up with X eyes, then fades. Over water it just falls away.
 func _update_death(delta: float) -> void:
 	if not _landed:
 		_fall_velocity.y += FALL_GRAVITY * delta
 		_fall_velocity.x = move_toward(_fall_velocity.x, 0.0, 40.0 * delta)
 		global_position += _fall_velocity * delta
-		_sprite.rotation += signf(_fall_velocity.x if _fall_velocity.x != 0.0 else _direction) * TAU * 1.6 * delta
 		var surface_y := SurfaceProbe.find(self, global_position.x, global_position.y - 8.0, 40.0)
 		if not is_nan(surface_y) and global_position.y >= surface_y - 3.0 and _fall_velocity.y > 0.0:
 			_landed = true

@@ -62,18 +62,25 @@ func take_hit(damage: int, attacker_position: Vector2) -> bool:
 		away.x = 1.0
 	var killed := health <= 0
 	var effects_parent := _body.get_parent()
-	_flash()
-	CombatFx.spark(effects_parent, center, killed)
-	CombatFx.burst(effects_parent, center, debris_color, 18 if killed else 7, away, debris_gravity)
 	if killed:
+		# A kill is quiet: the animal just glows softly as it goes down.
 		alive = false
 		remove_from_group(GROUP)
-		CombatFx.popup(effects_parent, center + Vector2(0.0, -13.0), "KO!", Color(1.0, 0.5, 0.36))
+		_glow()
 		died.emit(away)
 	else:
+		_flash()
+		CombatFx.spark(effects_parent, center, false)
+		CombatFx.burst(effects_parent, center, debris_color, 7, away, debris_gravity)
 		CombatFx.popup(effects_parent, center + Vector2(0.0, -10.0), str(damage), Color(1.0, 1.0, 0.92))
 		damaged.emit(away, health)
 	return killed
+
+
+func _glow() -> void:
+	var tween := create_tween()
+	tween.tween_property(_material, "shader_parameter/flash", 0.4, 0.25)
+	tween.tween_property(_material, "shader_parameter/flash", 0.0, 1.4)
 
 
 func _flash() -> void:

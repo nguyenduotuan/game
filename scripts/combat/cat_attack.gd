@@ -77,14 +77,12 @@ func _strike() -> void:
 		if not target.can_be_hit() or not zone.grow(target.hit_radius).has_point(target.hit_center()):
 			continue
 		var reward := target.xp_reward
-		var center := target.hit_center()
 		var killed := target.take_hit(damage, origin)
 		hits += 1
 		if killed:
 			kills += 1
 			if vitals != null:
 				vitals.add_xp(reward)
-			CombatFx.popup(controller.get_parent(), center + Vector2(0.0, -23.0), "+%d XP" % reward, Color(1.0, 0.82, 0.38))
 		hit_landed.emit(target, killed)
 	if hits > 0 and animator != null:
-		animator.freeze(0.12 if kills > 0 else 0.06)
+		animator.freeze(0.06)

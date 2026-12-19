@@ -24,7 +24,7 @@ const DASH_SPEED := 85.0
 const FLEE_SPEED := 135.0 # faster than the cat's top speed
 const ALERT_DISTANCE := 56.0
 const SAFE_DISTANCE := 96.0 # a mouse only comes out while the cat is farther than this
-const LEASH := 60.0
+const LEASH := 450.0 # how far from its burrow a mouse may roam
 const MAX_STEP := 5.0 # tallest ledge a mouse can climb
 const ARRIVE_DISTANCE := 2.0
 const STUN_SECONDS := 0.55
@@ -103,7 +103,7 @@ func _physics_process(delta: float) -> void:
 func _emerge() -> void:
 	global_position = home.global_position
 	_direction = [-1.0, 1.0].pick_random()
-	_forage_left = randf_range(8.0, 22.0)
+	_forage_left = randf_range(30.0, 60.0)
 	_state = State.EMERGING
 	_face(_direction)
 	_sprite.visible = true
@@ -128,7 +128,7 @@ func _next_forage_step() -> void:
 	else:
 		var dashing := roll > 0.8
 		_state = State.DASHING if dashing else State.WALKING
-		var reach := randf_range(18.0, 40.0) if dashing else randf_range(10.0, 36.0)
+		var reach := randf_range(40.0, 120.0) if dashing else randf_range(25.0, 90.0)
 		_direction = signf(home.global_position.x + randf_range(-LEASH, LEASH) - global_position.x)
 		if _direction == 0.0:
 			_direction = 1.0
@@ -152,7 +152,7 @@ func _best_hole(cat_offset: Vector2) -> MouseHole:
 	for node: Node in get_tree().get_nodes_in_group(MouseHole.GROUP):
 		var hole := node as MouseHole
 		var distance := hole.global_position.x - global_position.x
-		if absf(hole.global_position.y - global_position.y) > 10.0 or absf(distance) > 140.0:
+		if absf(hole.global_position.y - global_position.y) > 10.0 or absf(distance) > 2.0 * LEASH:
 			continue
 		var cat_x := -cat_offset.x # cat is at -offset from us
 		var through_cat := signf(distance) == signf(cat_x) and absf(distance) > absf(cat_x)
@@ -213,8 +213,10 @@ func _on_died(direction: Vector2) -> void:
 	_state = State.DEAD
 	_sprite.play(&"idle")
 	_sprite.pause()
-	_airborne = true
-	_death_velocity = Vector2(direction.x * 70.0, -105.0)
+	_airborne = false
+	_sprite.flip_v = true
+	_dead_mark.visible = true
+	_dead_mark.position = _sprite.position + Vector2(2.9 * (-1.0 if _sprite.flip_h else 1.0), -0.4)
 	_corpse_time = CORPSE_SECONDS
 
 
@@ -237,7 +239,7 @@ func _update_death(delta: float) -> void:
 				_sprite.flip_v = true
 				_dead_mark.visible = true
 				var flip_x := -1.0 if _sprite.flip_h else 1.0
-				_dead_mark.position = _sprite.position + Vector2(5.8 * flip_x, -0.8)
+				_dead_mark.position = _sprite.position + Vector2(2.9 * flip_x, -0.4)
 		elif global_position.y > 400.0:
 			_remove()
 		return
