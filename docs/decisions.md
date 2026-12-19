@@ -1,0 +1,388 @@
+# Technical Decisions — Cat Game
+
+**Status:** Initial baseline; some choices remain proposed  
+**Last updated:** 2026-12-19 (engine and language confirmed; TD-033 to TD-035 added)  
+**Scope:** MVP and near-term technical direction
+
+## 1. Purpose and decision status
+
+This document records the project's technical direction and the reasoning behind it. It is intended to guide both the human developer and AI coding assistants.
+
+Decision statuses:
+
+- **Accepted:** Explicitly selected by the project owner.
+- **Proposed:** Recommended, but not explicitly confirmed.
+- **Deferred:** Intentionally postponed.
+- **TBD:** Needs a later decision.
+
+Do not treat proposed or TBD items as accepted requirements.
+
+## 2. Project goals and constraints
+
+The project should:
+
+- Be inexpensive to develop, run and maintain.
+- Be understandable and maintainable by one developer.
+- Work on PC and mobile from the first prototype.
+- Support up to 8 players in a session.
+- Support LAN discovery and direct IP connections.
+- Start with a small shared hub and one game mode, with the first game mode still undecided.
+- Allow new cat classes and game modes to be added incrementally.
+- Avoid a custom backend, paid hosting and unnecessary external dependencies in the MVP.
+
+The previous open-world, survival, crafting and large RPG scope is deferred. Do not implement those features unless the project owner brings them back into scope.
+
+## 3. Engine and language
+
+### TD-001 — Game engine
+
+**Status:** Accepted (2026-12-19, confirmed by the project owner)  
+**Decision:** Godot **4.8-stable** (standard build, not .NET).
+
+**Rationale:**
+- Strong 2D and pixel-art workflow.
+- Free and open source.
+- No engine royalties.
+- Built-in scene, resource, input and networking facilities.
+- Suitable for desktop and mobile targets.
+
+**Alternatives considered:** Unity and GameMaker.
+
+**Follow-up:** Planned export targets are Linux, Windows, Android and iOS (iOS needs macOS and Xcode). No export presets exist yet; verify each target before promising it. Upgrade the pinned version deliberately, not automatically.
+
+### TD-002 — Programming language
+
+**Status:** Accepted (2026-12-19, confirmed by the project owner)  
+**Decision:** Statically typed GDScript.
+
+**Rationale:** Native Godot integration, rapid iteration and accessible code for a developer maintaining AI-assisted contributions.
+
+**Guidelines:**
+- Use explicit types for public APIs, parameters, return values and important state.
+- Keep functions short and purpose-specific.
+- Prefer composition and data resources over deep inheritance.
+- Avoid introducing C# or native extensions unless a concrete requirement justifies them.
+
+## 4. Rendering and assets
+
+### TD-003 — Visual rendering
+
+**Status:** Accepted  
+**Decision:** 2D pixel-art presentation.
+
+- Initial internal resolution target: **480 × 270**.
+- Use nearest-neighbor texture filtering.
+- Preserve pixel consistency when scaling.
+- Adapt viewport and UI layout to different aspect ratios.
+- Test on real target devices; do not assume every screen can use integer scaling without trade-offs.
+
+The exact stretch mode, aspect-ratio policy and safe-area behavior are implementation tasks.
+
+**Current setting (2026-12-19, to be validated on real devices):** stretch mode `viewport`, aspect `keep`, fractional scaling. The game renders at 480 × 270 and is scaled with nearest-neighbor filtering, so screens with another aspect ratio get letterbox bars. Alternatives: integer scaling (crisper pixels, but tiny on small phones) or aspect `expand` (fills wide phone screens, but the visible world width varies by device). Mobile safe areas are not handled yet.
+
+### TD-004 — Tile dimensions
+
+**Status:** Accepted  
+**Decision:** Use a **16 × 16 pixel environment grid** as the initial standard.
+
+Characters and other sprites may occupy multiple tiles or use dimensions that do not exactly match one tile.
+
+### TD-005 — Animation assets
+
+**Status:** Accepted  
+**Decision:** Use sprite sheets for character animation.
+
+Initial player animation needs are expected to include idle, walk, jump, fall, attack, ability use and damage reactions. The exact frame counts and animation timings are art decisions.
+
+### TD-006 — Asset workflow
+
+**Status:** Accepted  
+**Decision:** Use a mixed workflow: AI-assisted concept/reference generation, manually created or edited production sprites, and suitable free or purchased assets where licensing permits.
+
+Keep a record of asset sources and licenses. Do not assume AI concept images are production-ready pixel-art sprite sheets.
+
+## 5. Game structure and world
+
+### TD-007 — Overall game structure
+
+**Status:** Accepted  
+**Decision:** Build a shared 2D side-scrolling hub with separate game modes.
+
+The hub is an interactive environment where players can see one another and access game/session options. Game modes should be separate scenes or self-contained scene groups.
+
+### TD-008 — World creation
+
+**Status:** Accepted  
+**Decision:** Use handcrafted environments for the initial project.
+
+No procedural world generation is required for the MVP. The large open-world concept is deferred.
+
+### TD-009 — Game mode boundaries
+
+**Status:** Proposed  
+**Direction:** Keep each game mode separate from hub presentation and session coordination. Use a small, documented lifecycle rather than building a generalized plugin framework before multiple modes exist.
+
+Expected lifecycle:
+1. Prepare mode and settings.
+2. Add/confirm participants.
+3. Start gameplay.
+4. Report completion/result.
+5. Return participants to the hub or session flow.
+
+The first game mode and its exact interface remain TBD.
+
+## 6. Cat classes and gameplay
+
+### TD-010 — Cat class definitions
+
+**Status:** Accepted  
+**Decision:** Use data-driven cat class definitions.
+
+In Godot, class definitions can be represented as Resources containing display information, base stats, ability references and presentation references. Runtime player state must remain separate from the shared class definition.
+
+Adding a class should not require modifying the core movement controller.
+
+### TD-011 — Movement
+
+**Status:** Accepted  
+**Decision:** Start with classic 2D platformer movement.
+
+Initial scope: horizontal movement, jumping, gravity, falling and collision. More advanced movement such as climbing, dashing or swimming is deferred until a game mode needs it.
+
+### TD-012 — Combat
+
+**Status:** Accepted  
+**Decision:** Start with simple combat.
+
+Keep the first implementation focused on basic attacks, health and damage. More complex combat rules, status systems and specialized combat modes are deferred.
+
+### TD-013 — Abilities
+
+**Status:** Accepted  
+**Decision:** Support both passive and active class abilities.
+
+Start with a small reusable ability pattern. Avoid building a large skill-tree or ability framework before actual class designs require it. Ability definitions/configuration should be separated from runtime execution.
+
+### TD-014 — Camera
+
+**Status:** Accepted  
+**Decision:** Use a hybrid camera approach.
+
+The hub uses a shared camera suitable for a shared side-scrolling space. Individual game modes may use their own camera behavior, including individual cameras where appropriate. Split-screen is not implied and remains TBD.
+
+## 7. Multiplayer and sessions
+
+### TD-015 — Player capacity
+
+**Status:** Accepted  
+**Decision:** Maximum **8 players per session** initially.
+
+Keep the limit configurable rather than scattering a literal player count through the code. Revisit only after performance and game-mode needs are known.
+
+### TD-016 — Multiplayer authority
+
+**Status:** Accepted  
+**Decision:** Host-authoritative networking.
+
+The host owns authoritative session/game state. Clients send requests or input; the host validates important actions and replicates relevant state.
+
+Do not trust client-reported damage, results or other consequential game state.
+
+### TD-017 — Connection methods
+
+**Status:** Accepted  
+**Decision:** Support both LAN discovery and manual direct-IP connection.
+
+LAN discovery should make local sessions convenient to find. Manual IP entry should allow direct connections when the host is reachable.
+
+**Important limitation:** Direct IP over the internet is not guaranteed to work through every router, firewall, carrier network or CGNAT configuration. Internet connections may require router port forwarding. A relay or matchmaking service is deferred, not promised by the direct-IP design.
+
+### TD-018 — Session discovery
+
+**Status:** Accepted  
+**Decision:** Provide LAN discovery and manual IP entry.
+
+Use a clearly defined discovery protocol and configurable ports. Handle discovery failures gracefully and retain manual connection as a fallback.
+
+### TD-019 — Host disconnect
+
+**Status:** Accepted  
+**Decision:** If the host disconnects, end the session and return remaining players to an appropriate menu/hub state.
+
+Host migration and session recovery are deferred.
+
+### TD-020 — Session model and queue
+
+**Status:** Accepted  
+**Decision:** Use host-based sessions for the initial queue/session flow.
+
+Players can host or join a session; the host selects/starts the game when participants are ready. Global matchmaking is deferred because it would require additional infrastructure.
+
+The word “queue” in the MVP means a host-managed session/ready flow, not a global matchmaking queue.
+
+### TD-021 — Networking implementation
+
+**Status:** Proposed  
+**Direction:** Evaluate Godot's built-in high-level multiplayer API with ENet for initial LAN/direct-IP sessions.
+
+Keep transport details behind a small networking boundary so the rest of the game does not depend on transport-specific calls.
+
+Verify mobile export and networking behavior on target devices before committing to the final implementation.
+
+## 8. Profiles and persistence
+
+### TD-022 — Player profiles
+
+**Status:** Accepted  
+**Decision:** Use local profiles initially. No online account system is required.
+
+The exact number of profiles and profile-selection UX are TBD.
+
+### TD-023 — Save format
+
+**Status:** Accepted  
+**Decision:** Store profile data in versioned JSON files.
+
+Use Godot `ConfigFile` or an equivalent simple configuration mechanism for application settings. Validate loaded data and handle missing, malformed or older save files safely.
+
+Do not store secrets in profile JSON.
+
+### TD-024 — Cloud persistence and backend
+
+**Status:** Deferred  
+**Decision:** No custom backend, database, online account service or cloud-save service in the MVP.
+
+Revisit only when a specific feature requires it, such as global matchmaking, cross-device progression or persistent online services.
+
+## 9. Input and platforms
+
+### TD-025 — Platform targets
+
+**Status:** Accepted  
+**Decision:** Design and test for PC and mobile from the first prototype.
+
+Exact operating systems and minimum device specifications remain TBD. Export feasibility should be verified before promising every platform.
+
+### TD-026 — Input architecture
+
+**Status:** Accepted  
+**Decision:** Use Godot's input actions as a shared gameplay input abstraction. Gameplay systems should consume actions rather than inspect device-specific controls.
+
+### TD-027 — PC controls
+
+**Status:** Accepted  
+**Decision:** Keyboard and mouse.
+
+Gamepad support is not part of the current confirmed scope.
+
+### TD-028 — Mobile controls
+
+**Status:** Accepted  
+**Decision:** Virtual joystick and on-screen action buttons.
+
+Touch controls should call the same gameplay actions as PC input. Keep UI scaling and touch target sizes suitable for mobile screens.
+
+## 10. Code organization and maintainability
+
+### TD-029 — Architecture style
+
+**Status:** Accepted  
+**Decision:** Lightweight modular architecture with clear responsibilities.
+
+The goal is separation that makes the code easier to understand, test and change—not abstraction for its own sake.
+
+**Responsibility examples:**
+- Player controller: movement and local character behavior.
+- Health/combat logic: health and damage rules.
+- Class data: class configuration and references.
+- Ability logic: ability behavior and cooldowns.
+- Networking layer: connection and replicated communication.
+- Session manager: hosting, joining, readiness and session lifecycle.
+- UI: presentation and forwarding user intent.
+- Save/profile service: loading, validating and writing profile data.
+
+**Rules:**
+1. A class or script should have one clear primary responsibility.
+2. UI should not own gameplay rules.
+3. Gameplay scripts should not directly implement transport or connection setup.
+4. Shared class definitions should not contain mutable per-player runtime state.
+5. Avoid global singletons unless there is a clear, documented need.
+6. Prefer explicit dependencies and signals over hidden cross-scene coupling.
+7. Do not create generic frameworks for hypothetical future requirements.
+8. Avoid duplicate implementations; extend the existing responsible system.
+9. Keep public APIs small and name functions according to their actual responsibility.
+10. Add comments for non-obvious decisions, not to narrate every line.
+
+## 11. Quality, version control and builds
+
+### TD-030 — Testing
+
+**Status:** Accepted  
+**Decision:** Lightweight automated testing plus manual gameplay testing.
+
+Prioritize tests for data validation, ability cooldowns, damage rules, profile save/load and session lifecycle. Multiplayer, input feel, rendering and device behavior also require manual testing.
+
+A testing framework may be selected when the first testable systems exist; do not add tooling without a practical use.
+
+### TD-031 — Version control
+
+**Status:** Accepted  
+**Decision:** Use Git and GitHub from the beginning.
+
+Commit source scenes, scripts, project settings and original assets. Exclude generated caches and temporary build outputs. Use small, descriptive commits.
+
+### TD-032 — Build strategy
+
+**Status:** Accepted  
+**Decision:** Use local builds initially.
+
+Build and test on the actual PC and mobile target devices. Downloadable tester builds and automated release pipelines are deferred.
+
+### TD-033 — Renderer
+
+**Status:** Accepted (2026-12-19)  
+**Decision:** Use Godot's **Compatibility** (OpenGL) renderer for desktop and mobile.
+
+**Rationale:** The game is 2D pixel art and needs no Forward+/Mobile features; Compatibility runs on the widest range of GPUs and phones.
+**Consequence:** Revisit only if a needed visual feature is unavailable.
+
+### TD-034 — Scene transitions
+
+**Status:** Accepted (2026-12-19)  
+**Decision:** `scenes/main/main.tscn` is the application root and the single place that switches top-level scenes. Scenes emit signals (for example `play_requested`, `exit_requested`) and never load each other. No autoload singletons are used.
+
+**Alternative considered:** An autoload scene-router. Rejected for now to avoid global state (TD-029 rule 5); it can be revisited if scenes need to switch from deep in the tree.
+
+### TD-035 — Input and movement separation
+
+**Status:** Accepted (2026-12-19)  
+**Decision:** `CatController` only simulates movement from `move_direction` and `jump_requested`. `LocalCatInput` reads Input Map actions and feeds the controller; remote cats will not have it. Touch controls (`TouchJoystick`, `TouchActionButton`) only press Input Map actions.
+
+## 12. Deferred features
+
+Unless explicitly reintroduced, the following are outside the MVP:
+
+- Large open world and procedural terrain.
+- Survival, hunger and food simulation.
+- Hunting and ecosystem simulation.
+- Crafting and extensive inventory systems.
+- Story campaign and quest systems.
+- Global matchmaking and public queue services.
+- Dedicated servers and host migration.
+- Online accounts and cloud saves.
+- Large skill trees and complex progression.
+- Multiple game modes before the first mode is validated.
+
+## 13. Open questions
+
+- Which export targets actually work (Linux, Windows, Android and iOS are planned, none verified).
+- First playable game mode and its rules.
+- Final cat class roster, stats and ability designs.
+- Hub layout, interactions and visual direction.
+- Exact profile fields and progression persistence.
+- Network ports, discovery protocol and connection UX.
+- Camera behavior and player framing in each game mode.
+- Pixel scaling, aspect-ratio and mobile safe-area policy.
+- Audio direction and accessibility requirements.
+
+Review this document when a decision changes. Record the date, reason, alternatives and consequences rather than silently changing established architecture.
