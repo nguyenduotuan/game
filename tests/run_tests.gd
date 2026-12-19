@@ -21,6 +21,7 @@ func _run() -> void:
 	_test_project_settings()
 	_test_input_actions()
 	await _test_cat_movement()
+	await _test_hold_to_jump()
 	await _test_hub_environment()
 	await _test_scene_flow()
 	await _test_touch_controls()
@@ -88,6 +89,47 @@ func _test_cat_movement() -> void:
 	for i in 5:
 		await physics_frame
 	_check(cat.get_node("Visual").scale.x < 0.0, "cat visual flips when moving left")
+
+	world.queue_free()
+	await process_frame
+
+
+func _test_hold_to_jump() -> void:
+	print("Hold to jump")
+	var world := Node2D.new()
+	var floor_body := StaticBody2D.new()
+	var floor_shape := CollisionShape2D.new()
+	var rectangle := RectangleShape2D.new()
+	rectangle.size = Vector2(1000, 20)
+	floor_shape.shape = rectangle
+	floor_body.add_child(floor_shape)
+	floor_body.position = Vector2(0, 10)
+	world.add_child(floor_body)
+	var cat := (load("res://scenes/player/cat.tscn") as PackedScene).instantiate() as CatController
+	cat.position = Vector2(0, -2)
+	world.add_child(cat)
+	root.add_child(world)
+	for i in 20:
+		await physics_frame
+
+	var takeoffs := 0
+	var was_on_floor := true
+	Input.action_press(&"jump")
+	for i in 150:
+		await physics_frame
+		if was_on_floor and not cat.is_on_floor():
+			takeoffs += 1
+		was_on_floor = cat.is_on_floor()
+	_check(takeoffs >= 3, "holding jump re-jumps after each landing (%d jumps)" % takeoffs)
+
+	Input.action_release(&"jump")
+	for i in 90:
+		await physics_frame
+	_check(cat.is_on_floor(), "cat stays on the floor once jump is released")
+	var rest_y := cat.position.y
+	for i in 30:
+		await physics_frame
+	_check(is_equal_approx(cat.position.y, rest_y), "cat does not jump again after release")
 
 	world.queue_free()
 	await process_frame

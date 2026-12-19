@@ -16,5 +16,6 @@ func _init() -> void:
 
 func _physics_process(_delta: float) -> void:
 	controller.move_direction = Input.get_axis(&"move_left", &"move_right")
-	if Input.is_action_just_pressed(&"jump"):
-		controller.jump_requested = true
+	# Holding jump keeps requesting it; the controller only acts on it while on
+	# the floor, so the cat re-jumps on each landing.
+	controller.jump_requested = Input.is_action_pressed(&"jump")
