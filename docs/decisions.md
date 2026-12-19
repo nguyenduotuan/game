@@ -392,6 +392,17 @@ Build and test on the actual PC and mobile target devices. Downloadable tester b
 
 ## 12. Deferred features
 
+### TD-038 — Ambient wildlife (mice, birds, fish)
+
+**Status:** Accepted (2026-12-19, requested by the project owner)  
+**Decision:** Ambient animals live in a self-contained `Wildlife` scene (`scenes/wildlife/`, `scripts/wildlife/`) that a level instances once, placed behind the cat and before the `Water` layer so fish sit under the translucent water. Each animal owns its behaviour; `Wildlife` only spawns them. Cats join the `cats` group and animals sense them through `CatSense`, so several cats work unchanged.
+- **Mice** live at `MouseHole` burrow mounds (placed in `wildlife.tscn`, snapped to the terrain by a ray cast). They emerge, sniff, sit up, walk and dash within a 60 px leash, and go home on their own; a cat within 56 px makes them flee (135 px/s, faster than the cat) to the nearest hole on their ground level, avoiding running past the cat, and they stay hidden while a cat is within 96 px.
+- **Fish** wander inside `pond_rect`, turn with a body-squash, keep apart from each other, and dart away at 150 px/s (also faster than the cat) when a cat is within 46 px.
+- **Birds** spawn just outside a screen edge, cross in bounding flight (wingbeats that climb, wings tucked while dropping) with altitude feedback, and free themselves past the other edge; sometimes in small flocks.
+- Art is generated (`assets/placeholder/generate_wildlife.py`, CC0) and sliced by `SheetFrames`.
+
+**Scope:** The animals only react to the cat. There is no catching, eating or ecosystem simulation (still deferred). Animals are not networked; with multiplayer they should be local presentation or host-spawned (TD-016).
+
 Unless explicitly reintroduced, the following are outside the MVP:
 
 - Large open world and procedural terrain.

@@ -9,3 +9,6 @@ export_presets.cfg.bak
 
 # OS files
 .DS_Store
+
+# Python bytecode from the art generators
+__pycache__/

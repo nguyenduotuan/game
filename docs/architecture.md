@@ -187,9 +187,13 @@ The cat is split into `CatController` (movement simulation, no input reading) an
 
 Keyboard/mouse and mobile UI controls should trigger the same actions. Gameplay code should not branch on whether the input came from a keyboard or touch screen unless a genuine platform-specific behavior is required.
 
-## 8a. Visual layers (hub)
+## 8a. Visual layers (hub and world)
 
-The hub scene is composed of, back to front: parallax backgrounds (`Parallax2D`, seven layers), a colliding `Ground` tile layer (ground and stone terrains), a non-colliding animated `Decor` tile layer, the cats, a translucent `Water` tile layer (in front of the cats, so they wade), glow lights, ambient particles (spores, falling leaves, fireflies) and a screen-space UI `CanvasLayer`. Level geometry is painted in the Godot tile editor; gameplay code does not build the level. Presentation (tiles, backgrounds, lighting, particles) must not contain gameplay rules.
+`scenes/hub/hub.tscn` (shown after Play) and `scenes/world/world.tscn` (the parkour world, entered from the Infinite mode card) share the same look. Each is composed of, back to front: parallax backgrounds (`Parallax2D`, seven layers), a colliding `Ground` tile layer (ground and stone terrains), a non-colliding animated `Decor` tile layer, the cats, glow lights, ambient particles (spores, falling leaves, fireflies) and a screen-space UI `CanvasLayer`. The hub has a flat floor and a `Teleporter` behind the cat; the world adds platforms and a translucent `Water` tile layer (in front of the cats, so they wade). Level geometry is painted in the Godot tile editor; gameplay code does not build the level. Presentation (tiles, backgrounds, lighting, particles) must not contain gameplay rules.
+
+## 8b. Ambient wildlife
+
+`scenes/wildlife/wildlife.tscn` (`Wildlife`) spawns fish, mice and birds; a level instances it once, behind the cats and before the water layer. Animals are presentation-level: they read the cats through `CatSense` (the `cats` group), follow the terrain through `SurfaceProbe` ray casts, and never change gameplay state. Mice use `MouseHole` mounds placed in the scene; tune counts, `pond_rect` and bird timing on the `Wildlife` node.
 
 ## 9. Camera
 
