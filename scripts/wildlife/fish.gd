@@ -18,7 +18,7 @@ const DART_SPEED := 150.0
 const DART_SECONDS := 0.9
 const EDGE_MARGIN := 5.0
 const TURN_RATE := 7.0
-const CORPSE_SECONDS := 4.5
+const CORPSE_SECONDS := 0.7 # visible only for a split second
 const FLOAT_SPEED := -9.0
 
 ## World-space rectangle the fish's centre must stay inside. Set before adding to the tree.
@@ -85,7 +85,7 @@ func _update_death(delta: float) -> void:
 	_velocity = _velocity.lerp(Vector2(_velocity.x * 0.9, rise), 1.0 - exp(-2.0 * delta))
 	global_position += _velocity * delta
 	global_position.y += sin(Time.get_ticks_msec() * 0.004 + get_instance_id()) * 3.0 * delta
-	_sprite.modulate.a = clampf(_corpse_time, 0.0, 1.0)
+	_sprite.modulate.a = clampf(_corpse_time / CORPSE_SECONDS, 0.0, 1.0)
 	_dead_mark.modulate.a = _sprite.modulate.a
 	if _corpse_time <= 0.0:
 		gone.emit()

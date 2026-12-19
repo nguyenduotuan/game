@@ -23,7 +23,7 @@ const ALTITUDE_GAIN := 2.0
 const VERTICAL_ACCEL := 300.0
 const OFFSCREEN_MARGIN := 40.0
 const FALL_GRAVITY := 420.0
-const CORPSE_SECONDS := 3.5
+const CORPSE_SECONDS := 0.6 # fades while it drops, gone in a split second
 ## Feather colours per species, for the hit burst.
 const FEATHER_COLORS: Array[Color] = [Color(0.3, 0.52, 0.85), Color(0.84, 0.28, 0.3), Color(0.62, 0.44, 0.3)]
 
@@ -92,6 +92,12 @@ func _on_died(direction: Vector2) -> void:
 
 ## Drops down, lands belly-up with X eyes, then fades. Over water it just falls away.
 func _update_death(delta: float) -> void:
+	_corpse_time -= delta
+	_sprite.modulate.a = clampf(_corpse_time / CORPSE_SECONDS, 0.0, 1.0)
+	_dead_mark.modulate.a = _sprite.modulate.a
+	if _corpse_time <= 0.0:
+		_remove()
+		return
 	if not _landed:
 		_fall_velocity.y += FALL_GRAVITY * delta
 		_fall_velocity.x = move_toward(_fall_velocity.x, 0.0, 40.0 * delta)
@@ -106,12 +112,6 @@ func _update_death(delta: float) -> void:
 			_dead_mark.position = Vector2(5.0 * (-1.0 if _sprite.flip_h else 1.0), 2.4)
 		elif global_position.y > 400.0:
 			_remove()
-		return
-	_corpse_time -= delta
-	_sprite.modulate.a = clampf(_corpse_time, 0.0, 1.0)
-	_dead_mark.modulate.a = _sprite.modulate.a
-	if _corpse_time <= 0.0:
-		_remove()
 
 
 func _remove() -> void:

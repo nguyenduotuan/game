@@ -61,6 +61,7 @@ func take_hit(damage: int, attacker_position: Vector2) -> bool:
 	if away.x == 0.0:
 		away.x = 1.0
 	var killed := health <= 0
+	CombatFx.hit_sound(_body.get_parent(), center)
 	var effects_parent := _body.get_parent()
 	if killed:
 		# A kill is quiet: the animal just glows softly as it goes down.
@@ -70,6 +71,7 @@ func take_hit(damage: int, attacker_position: Vector2) -> bool:
 		died.emit(away)
 	else:
 		_flash()
+		_shake()
 		CombatFx.spark(effects_parent, center, false)
 		CombatFx.burst(effects_parent, center, debris_color, 7, away, debris_gravity)
 		CombatFx.popup(effects_parent, center + Vector2(0.0, -10.0), str(damage), Color(1.0, 1.0, 0.92))
@@ -79,8 +81,18 @@ func take_hit(damage: int, attacker_position: Vector2) -> bool:
 
 func _glow() -> void:
 	var tween := create_tween()
-	tween.tween_property(_material, "shader_parameter/flash", 0.4, 0.25)
-	tween.tween_property(_material, "shader_parameter/flash", 0.0, 1.4)
+	tween.tween_property(_material, "shader_parameter/flash", 0.4, 0.12)
+	tween.tween_property(_material, "shader_parameter/flash", 0.0, 0.4)
+
+
+## A quick left-right jolt so the hit reads even on a small sprite.
+func _shake() -> void:
+	if not (sprite is AnimatedSprite2D):
+		return
+	var animated := sprite as AnimatedSprite2D
+	var tween := create_tween()
+	for offset in [2.0, -2.0, 1.0, 0.0]:
+		tween.tween_property(animated, "offset:x", offset, 0.03)
 
 
 func _flash() -> void:

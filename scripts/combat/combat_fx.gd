@@ -7,6 +7,19 @@ const SLASH_SHEET: Texture2D = preload("res://assets/sprites/claw_slash.png")
 const SPARK_SHEET: Texture2D = preload("res://assets/sprites/hit_spark.png")
 const X_EYES: Texture2D = preload("res://assets/sprites/x_eyes.png")
 const EFFECT_Z := 20
+## Swap this file for any sound you have the rights to.
+const HIT_SOUND: AudioStream = preload("res://assets/audio/hit.wav")
+
+
+static func hit_sound(parent: Node, world_position: Vector2) -> void:
+	var player := AudioStreamPlayer2D.new()
+	player.stream = HIT_SOUND
+	player.volume_db = -4.0
+	player.pitch_scale = randf_range(0.9, 1.12)
+	parent.add_child(player)
+	player.global_position = world_position
+	player.finished.connect(player.queue_free)
+	player.play()
 
 
 ## The cat's claw swipe, in the local space of `parent` (so it mirrors with the cat).

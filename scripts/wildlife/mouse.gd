@@ -29,7 +29,7 @@ const MAX_STEP := 5.0 # tallest ledge a mouse can climb
 const ARRIVE_DISTANCE := 2.0
 const STUN_SECONDS := 0.55
 const KNOCKBACK_SPEED := 75.0
-const CORPSE_SECONDS := 4.0
+const CORPSE_SECONDS := 0.6 # visible only for a split second
 const DEATH_GRAVITY := 420.0
 
 ## The burrow this mouse lives in. Set before adding to the tree.
@@ -244,7 +244,7 @@ func _update_death(delta: float) -> void:
 			_remove()
 		return
 	_corpse_time -= delta
-	_sprite.modulate.a = clampf(_corpse_time, 0.0, 1.0)
+	_sprite.modulate.a = clampf(_corpse_time / CORPSE_SECONDS, 0.0, 1.0)
 	_dead_mark.modulate.a = _sprite.modulate.a
 	if _corpse_time <= 0.0:
 		_remove()
