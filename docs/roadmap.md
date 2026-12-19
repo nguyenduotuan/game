@@ -10,7 +10,7 @@ The roadmap prioritizes working, testable milestones. The first game mode is not
 - [x] Confirm exact Godot version (4.8-stable) and planned export targets. Export presets are not set up yet.
 - [x] Create Godot project and Git repository.
 - [x] Configure 480 × 270 initial internal resolution and pixel filtering.
-- [ ] Configure 16 × 16 environment grid (no tilemap yet; the placeholder hub is laid out by hand).
+- [x] Configure 16 × 16 environment grid (TileSet with collision; placeholder art, see `assets/ASSETS.md`).
 - [x] Set up Input Map actions for PC and touch controls.
 - [x] Establish naming, folder and responsibility conventions.
 - [x] Add a minimal test setup when there is code worth testing.
@@ -23,7 +23,7 @@ The roadmap prioritizes working, testable milestones. The first game mode is not
 
 - [x] Create a basic cat scene (placeholder polygon art).
 - [x] Implement left/right movement, jump, gravity and collision.
-- [ ] Add idle, walk, jump and fall sprite-sheet animations.
+- [ ] Add idle, walk, jump and fall sprite-sheet animations (the cat is currently a single static placeholder sprite).
 - [x] Add keyboard/mouse controls.
 - [x] Add virtual joystick and action buttons (untested on a real device).
 - [ ] Test movement feel and screen scaling on actual devices.

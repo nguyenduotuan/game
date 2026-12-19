@@ -21,6 +21,7 @@ func _run() -> void:
 	_test_project_settings()
 	_test_input_actions()
 	await _test_cat_movement()
+	await _test_hub_environment()
 	await _test_scene_flow()
 	await _test_touch_controls()
 	print("\n%s (%d failure(s))" % ["FAILED" if _failures > 0 else "ALL TESTS PASSED", _failures])
@@ -89,6 +90,28 @@ func _test_cat_movement() -> void:
 	_check(cat.get_node("Visual").scale.x < 0.0, "cat visual flips when moving left")
 
 	world.queue_free()
+	await process_frame
+
+
+func _test_hub_environment() -> void:
+	print("Hub environment")
+	var hub := (load("res://scenes/hub/hub.tscn") as PackedScene).instantiate() as Hub
+	root.add_child(hub)
+	var ground := hub.get_node("Ground") as TileMapLayer
+	_check(ground.get_used_cells().size() > 100, "ground tile layer is populated")
+	_check(ground.tile_set.tile_size == Vector2i(16, 16), "tile size is 16x16")
+	_check(ground.tile_set.get_physics_layers_count() == 1, "tileset has a physics layer")
+
+	var cat := hub.get_node("Cat") as CatController
+	for i in 90:
+		await physics_frame
+	_check(cat.is_on_floor(), "cat stands on the tilemap ground")
+	_check(absf(cat.global_position.y - 240.0) < 1.0, "cat rests on the top of the ground row")
+
+	var parallax_layers := hub.find_children("*", "Parallax2D", false, false)
+	_check(parallax_layers.size() == 3, "three parallax background layers")
+
+	hub.queue_free()
 	await process_frame
 
 

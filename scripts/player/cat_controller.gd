@@ -8,7 +8,7 @@ extends CharacterBody2D
 
 @export var walk_speed: float = 90.0
 @export var acceleration: float = 900.0
-@export var jump_velocity: float = -260.0
+@export var jump_velocity: float = -280.0 # ~40 px apex, 2.5 tiles of the 16 px grid
 
 ## Horizontal intent in the range -1.0 .. 1.0.
 var move_direction: float = 0.0

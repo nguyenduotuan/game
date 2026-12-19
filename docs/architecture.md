@@ -75,7 +75,7 @@ cat-game/
 └── tests/
 ```
 
-Create directories when they contain real project files; do not create empty folders merely to match the diagram. Currently present: `scenes/{main,menus,hub,player,ui}`, `scripts/{main,hub,player,session,ui}` and `tests/`. Scripts for scenes live in the matching `scripts/` folder.
+Create directories when they contain real project files; do not create empty folders merely to match the diagram. Currently present: `scenes/{main,menus,hub,player,ui}`, `scripts/{main,hub,player,session,ui}`, `assets/{backgrounds,fonts,placeholder,sprites,tilesets,ui}`, `resources/` (the tileset) and `tests/`. Asset sources and licences are recorded in `assets/ASSETS.md`. Scripts for scenes live in the matching `scripts/` folder.
 
 ## 4. Responsibility boundaries
 
@@ -184,6 +184,10 @@ Implemented actions: `move_left`, `move_right`, `jump`, `primary_attack`, `abili
 The cat is split into `CatController` (movement simulation, no input reading) and `LocalCatInput` (Input Map to controller). Remote cats will use the controller without `LocalCatInput`.
 
 Keyboard/mouse and mobile UI controls should trigger the same actions. Gameplay code should not branch on whether the input came from a keyboard or touch screen unless a genuine platform-specific behavior is required.
+
+## 8a. Visual layers (hub)
+
+The hub scene is composed of: parallax backgrounds (`Parallax2D`), a colliding `Ground` tile layer, a non-colliding `Decor` tile layer, the cats, ambient particles and a screen-space UI `CanvasLayer`. Level geometry is painted in the Godot tile editor; gameplay code does not build the level. Presentation (tiles, backgrounds, lighting, particles) must not contain gameplay rules.
 
 ## 9. Camera
 

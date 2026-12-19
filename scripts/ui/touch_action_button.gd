@@ -27,8 +27,8 @@ func _draw() -> void:
 	var pressed := _finger != -1
 	var center := size * 0.5
 	draw_circle(center, minf(size.x, size.y) * 0.5, Color(1, 1, 1, 0.45 if pressed else 0.2))
-	var font := ThemeDB.fallback_font
-	var font_size := 8
+	var font := get_theme_default_font()
+	var font_size := get_theme_default_font_size()
 	var text_size := font.get_string_size(label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
 	var baseline := center + Vector2(-text_size.x * 0.5, font.get_ascent(font_size) - text_size.y * 0.5)
 	draw_string(font, baseline, label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
