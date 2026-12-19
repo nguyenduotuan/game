@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/bg_far.png" id="2_far"]
-[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_mid.png" id="3_mid"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_trees_mid.png" id="3_mid"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/bg_near.png" id="4_near"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_title"]

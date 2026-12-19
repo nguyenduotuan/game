@@ -24,6 +24,7 @@ func _run() -> void:
 	await _test_cat_animation()
 	await _test_hold_to_jump()
 	await _test_hub_environment()
+	await _test_pond_exit()
 	await _test_scene_flow()
 	await _test_touch_controls()
 	print("\n%s (%d failure(s))" % ["FAILED" if _failures > 0 else "ALL TESTS PASSED", _failures])
@@ -209,16 +210,45 @@ func _test_hub_environment() -> void:
 	_check(ground.get_used_cells().size() > 100, "ground tile layer is populated")
 	_check(ground.tile_set.tile_size == Vector2i(16, 16), "tile size is 16x16")
 	_check(ground.tile_set.get_physics_layers_count() == 1, "tileset has a physics layer")
+	_check(ground.tile_set.get_terrains_count(0) == 2, "tileset has ground and stone terrains")
+	var decor := hub.get_node("Decor") as TileMapLayer
+	var animated_decor := 0
+	for cell in decor.get_used_cells():
+		var source := decor.tile_set.get_source(decor.get_cell_source_id(cell)) as TileSetAtlasSource
+		if source.get_tile_animation_frames_count(decor.get_cell_atlas_coords(cell)) > 1:
+			animated_decor += 1
+	_check(animated_decor > 20, "decor uses animated tiles (%d cells)" % animated_decor)
+	_check((hub.get_node("Water") as TileMapLayer).get_used_cells().size() >= 16, "pond water is placed")
 
 	var cat := hub.get_node("Cat") as CatController
 	for i in 90:
 		await physics_frame
 	_check(cat.is_on_floor(), "cat stands on the tilemap ground")
-	_check(absf(cat.global_position.y - 240.0) < 1.0, "cat rests on the top of the ground row")
+	_check(absf(cat.global_position.y - 224.0) < 1.0, "cat rests on the top of the ground row")
 
 	var parallax_layers := hub.find_children("*", "Parallax2D", false, false)
-	_check(parallax_layers.size() == 3, "three parallax background layers")
+	_check(parallax_layers.size() == 7, "seven parallax background layers")
 
+	hub.queue_free()
+	await process_frame
+
+
+func _test_pond_exit() -> void:
+	print("Pond")
+	var hub := (load("res://scenes/hub/hub.tscn") as PackedScene).instantiate() as Hub
+	root.add_child(hub)
+	var cat := hub.get_node("Cat") as CatController
+	cat.global_position = Vector2(38.0 * 16 + 24, 200) # above the pond's west end
+	for i in 40:
+		await physics_frame
+	_check(cat.global_position.y > 235.0, "cat sinks into the pond basin")
+	Input.action_press(&"move_right")
+	Input.action_press(&"jump")
+	for i in 240:
+		await physics_frame
+	Input.action_release(&"move_right")
+	Input.action_release(&"jump")
+	_check(cat.global_position.x > 46.0 * 16 and cat.global_position.y < 230.0, "cat can climb out of the pond (x=%d y=%d)" % [cat.global_position.x, cat.global_position.y])
 	hub.queue_free()
 	await process_frame
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dqh0pff6ywutt"
-path="res://.godot/imported/bg_mid.png-96fb98e2d34b47097847e02d3e7a651c.ctex"
+uid="uid://dvgvahyw80004"
+path="res://.godot/imported/bg_trees_mid.png-33aed03f16fd9dc64e1c9362ecf918b6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/backgrounds/bg_mid.png"
-dest_files=["res://.godot/imported/bg_mid.png-96fb98e2d34b47097847e02d3e7a651c.ctex"]
+source_file="res://assets/backgrounds/bg_trees_mid.png"
+dest_files=["res://.godot/imported/bg_trees_mid.png-33aed03f16fd9dc64e1c9362ecf918b6.ctex"]
 
 [params]
 

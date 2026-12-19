@@ -189,7 +189,7 @@ Keyboard/mouse and mobile UI controls should trigger the same actions. Gameplay 
 
 ## 8a. Visual layers (hub)
 
-The hub scene is composed of: parallax backgrounds (`Parallax2D`), a colliding `Ground` tile layer, a non-colliding `Decor` tile layer, the cats, ambient particles and a screen-space UI `CanvasLayer`. Level geometry is painted in the Godot tile editor; gameplay code does not build the level. Presentation (tiles, backgrounds, lighting, particles) must not contain gameplay rules.
+The hub scene is composed of, back to front: parallax backgrounds (`Parallax2D`, seven layers), a colliding `Ground` tile layer (ground and stone terrains), a non-colliding animated `Decor` tile layer, the cats, a translucent `Water` tile layer (in front of the cats, so they wade), glow lights, ambient particles (spores, falling leaves, fireflies) and a screen-space UI `CanvasLayer`. Level geometry is painted in the Godot tile editor; gameplay code does not build the level. Presentation (tiles, backgrounds, lighting, particles) must not contain gameplay rules.
 
 ## 9. Camera
 
