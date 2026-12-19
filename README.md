@@ -41,7 +41,7 @@ A small, multiplayer-first 2D pixel-art cat game built around a shared side-scro
 2. Open `project.godot` in the editor and press **F5**, or run `godot --path .`.
 3. Follow the current milestone in `docs/roadmap.md`.
 
-**Controls (PC):** A/D or arrow keys move, Space/W/Up jump (hold to keep jumping), J or left mouse attack (placeholder), K or right mouse ability (placeholder), E interact (placeholder), Esc back to menu. On touch devices a virtual joystick and buttons appear and trigger the same Input Map actions. To preview them on desktop, enable *Project Settings > Input Devices > Pointing > Emulate Touch From Mouse* and set `always_show` on the `TouchControls` node.
+**Controls (PC):** A/D or arrow keys move, Space/W/Up jump (hold to keep jumping), K or left mouse click attack (the ATK button on touch), J or right mouse ability (placeholder), E interact (walk up to the teleporter rune in the hub to open the mode selection; Infinite loads the world), Esc goes back one step (world → hub, hub → main menu). On touch devices a virtual joystick and buttons appear and trigger the same Input Map actions; a USE button appears while something can be interacted with. To preview them on desktop, enable *Project Settings > Input Devices > Pointing > Emulate Touch From Mouse* and set `always_show` on the `TouchControls` node.
 
 **Tests (headless):**
 

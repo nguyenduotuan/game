@@ -3,9 +3,13 @@ extends Node2D
 ## A field mouse that lives at a burrow. It pops out, sniffs, sits up to look
 ## around, scurries and dashes nearby, and goes home on its own. When a cat comes
 ## close it bolts for the nearest hole (faster than the cat walks) and dives in.
-## Purely ambient: nothing here affects gameplay.
+## It can be hit: the first hit stuns and throws it back, then it panics; it dies
+## in two hits, flipping through the air and landing belly-up.
 
-enum State { HIDDEN, EMERGING, SNIFFING, SITTING, WALKING, DASHING, FLEEING, RETURNING, DUCKING }
+## Emitted when the mouse (alive or dead) is removed, so the level can bring a new one later.
+signal gone
+
+enum State { HIDDEN, EMERGING, SNIFFING, SITTING, WALKING, DASHING, FLEEING, RETURNING, DUCKING, STUNNED, DEAD }
 
 const SHEET: Texture2D = preload("res://assets/sprites/mouse_sheet.png")
 const CELL := Vector2i(20, 12)
@@ -23,6 +27,10 @@ const SAFE_DISTANCE := 96.0 # a mouse only comes out while the cat is farther th
 const LEASH := 60.0
 const MAX_STEP := 5.0 # tallest ledge a mouse can climb
 const ARRIVE_DISTANCE := 2.0
+const STUN_SECONDS := 0.55
+const KNOCKBACK_SPEED := 75.0
+const CORPSE_SECONDS := 4.0
+const DEATH_GRAVITY := 420.0
 
 ## The burrow this mouse lives in. Set before adding to the tree.
 var home: MouseHole
@@ -33,20 +41,37 @@ var _forage_left: float = 0.0
 var _direction: float = 1.0
 var _target_x: float = 0.0
 var _hole: MouseHole
+var _knock_speed: float = 0.0
+var _death_velocity: Vector2 = Vector2.ZERO
+var _airborne: bool = false
+var _corpse_time: float = 0.0
+var _bounced: bool = false
 
 @onready var _sprite: AnimatedSprite2D = $Sprite
+@onready var _health: AnimalHealth = $Health
+@onready var _dead_mark: Sprite2D = $DeadMark
 
 
 func _ready() -> void:
 	_sprite.sprite_frames = SheetFrames.build(SHEET, CELL, ANIMATIONS)
 	_sprite.animation_finished.connect(_on_animation_finished)
+	_health.damaged.connect(_on_damaged)
+	_health.died.connect(_on_died)
 	_hole = home
 	global_position = home.global_position
 	_sprite.visible = false
 	_timer = randf_range(1.0, 5.0)
 
 
+## Hidden or ducking mice cannot be hit.
+func is_hittable() -> bool:
+	return _sprite.visible and _state != State.HIDDEN and _state != State.DUCKING and _state != State.DEAD
+
+
 func _physics_process(delta: float) -> void:
+	if _state == State.DEAD:
+		_update_death(delta)
+		return
 	var cat_offset := CatSense.offset_from_nearest(get_tree(), global_position)
 	match _state:
 		State.HIDDEN:
@@ -64,6 +89,11 @@ func _physics_process(delta: float) -> void:
 				_flee(cat_offset)
 			elif not _move_towards(_target_x, WALK_SPEED if _state == State.WALKING else DASH_SPEED, delta):
 				_next_forage_step()
+		State.STUNNED:
+			_timer -= delta
+			_slide(delta)
+			if _timer <= 0.0:
+				_flee(CatSense.offset_from_nearest(get_tree(), global_position))
 		State.FLEEING:
 			_run_home(FLEE_SPEED, delta)
 		State.RETURNING:
@@ -160,6 +190,67 @@ func _move_towards(x: float, speed: float, delta: float) -> bool:
 	_face(signf(step))
 	global_position = Vector2(global_position.x + step, surface_y)
 	return true
+
+
+func _on_damaged(direction: Vector2, _remaining: int) -> void:
+	_state = State.STUNNED
+	_timer = STUN_SECONDS
+	_knock_speed = direction.x * KNOCKBACK_SPEED
+	_sprite.play(&"idle")
+	_sprite.pause()
+
+
+## Skids along the ground with the knockback, slowing down.
+func _slide(delta: float) -> void:
+	var step := _knock_speed * delta
+	var surface_y := SurfaceProbe.find(self, global_position.x + step, global_position.y - 10.0, 22.0)
+	if not is_nan(surface_y) and absf(surface_y - global_position.y) <= MAX_STEP:
+		global_position = Vector2(global_position.x + step, surface_y)
+	_knock_speed = move_toward(_knock_speed, 0.0, 260.0 * delta)
+
+
+func _on_died(direction: Vector2) -> void:
+	_state = State.DEAD
+	_sprite.play(&"idle")
+	_sprite.pause()
+	_airborne = true
+	_death_velocity = Vector2(direction.x * 70.0, -105.0)
+	_corpse_time = CORPSE_SECONDS
+
+
+## Flips through the air, bounces once, then lies belly-up with X eyes and fades away.
+func _update_death(delta: float) -> void:
+	if _airborne:
+		_death_velocity.y += DEATH_GRAVITY * delta
+		global_position += _death_velocity * delta
+		_sprite.rotation += signf(_death_velocity.x) * TAU * 2.0 * delta
+		var surface_y := SurfaceProbe.find(self, global_position.x, global_position.y - 14.0, 60.0)
+		var landed := not is_nan(surface_y) and global_position.y >= surface_y and _death_velocity.y > 0.0
+		if landed:
+			global_position.y = surface_y
+			if not _bounced:
+				_bounced = true
+				_death_velocity = Vector2(_death_velocity.x * 0.4, -_death_velocity.y * 0.3)
+			else:
+				_airborne = false
+				_sprite.rotation = 0.0
+				_sprite.flip_v = true
+				_dead_mark.visible = true
+				var flip_x := -1.0 if _sprite.flip_h else 1.0
+				_dead_mark.position = _sprite.position + Vector2(5.8 * flip_x, -0.8)
+		elif global_position.y > 400.0:
+			_remove()
+		return
+	_corpse_time -= delta
+	_sprite.modulate.a = clampf(_corpse_time, 0.0, 1.0)
+	_dead_mark.modulate.a = _sprite.modulate.a
+	if _corpse_time <= 0.0:
+		_remove()
+
+
+func _remove() -> void:
+	gone.emit()
+	queue_free()
 
 
 func _face(direction: float) -> void:

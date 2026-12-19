@@ -231,6 +231,28 @@ def lay_idle_pose(i, n=8):
                ear=(0.0, -0.9 if i == 3 else 0.0))
 
 
+def attack_pose(i):
+    """Wind-up, lunge, claw swipe, follow-through, recover. The near front paw does the swipe."""
+    # (body shift, head, paw hip->mid->foot, tail lash, crouch)
+    frames = [
+        ((-1.0, 3.0), (22.8, 12.8), ((21.4, 15.2), (19.4, 13.4), (18.0, 11.2)), -2.0),
+        ((0.4, 2.4), (23.4, 12.0), ((22.4, 15.0), (25.2, 12.6), (28.0, 9.8)), -1.0),
+        ((0.8, 2.2), (23.6, 11.6), ((22.6, 14.6), (26.2, 11.0), (29.8, 7.6)), 0.6),
+        ((0.6, 2.2), (23.8, 11.8), ((22.6, 14.8), (26.6, 13.0), (29.8, 12.0)), 1.4),
+        ((0.3, 1.8), (24.6, 11.8), ((22.4, 15.2), (24.6, 14.4), (26.0, 14.0)), 0.6),
+        ((0.0, 0.4), (26.2, 9.4), ((22.4, 15.2), (22.8, 17.0), (22.6, GROUND)), 0.0),
+    ]
+    shift, head, paw, lash = frames[i]
+    crouch = shift[1]
+    feet = {"nh": (8.4 - max(0.0, shift[0]) * 0.6, GROUND), "fh": (11.6, GROUND), "ff": (19.2, GROUND),
+            "nf": (22.6, GROUND)}
+    tail = tail_points(p1=(3.0, 12.6 + crouch * 0.4), p2=(1.2, 9.6 + lash * 0.5), p3=(2.6 + lash, 6.2 - lash * 0.4))
+    pose = make_pose((10.2 + shift[0] * 0.6, 13.0 + crouch), (21.0 + shift[0], 13.0 + crouch * 0.7), head, feet, tail,
+                     "open", (1.2, 0.0) if i in (1, 2, 3) else (0.2, 0.0))
+    pose["legs"]["nf"] = paw
+    return pose
+
+
 SHAKE_AMPS = [1.8, -1.8, 1.6, -1.6, 1.2, -1.2, 0.8, -0.8, 0.3, 0.0]
 
 
@@ -265,6 +287,7 @@ ANIMATIONS = {
     "lay_down": (8.0, False, lay_down_frames()),
     "lay_idle": (3.0, True, [lay_idle_pose(i) for i in range(8)]),
     "shake": (16.0, False, [shake_pose(i) for i in range(10)]),
+    "attack": (18.0, False, [attack_pose(i) for i in range(6)]),
 }
 
 

@@ -23,6 +23,7 @@ const ANIMATIONS: Dictionary = {
 	&"lay_down": [8, 5, 8.0, false],
 	&"lay_idle": [9, 8, 3.0, true],
 	&"shake": [10, 10, 16.0, false],
+	&"attack": [11, 6, 18.0, false],
 }
 const REST_POSES: Array[StringName] = [&"sit", &"lay"]
 const MIN_MOVING_SPEED := 4.0
@@ -32,6 +33,8 @@ const SHAKE_DELAY := 0.3
 @export var controller: CatController
 ## Optional: when set, a wet cat shakes itself dry after standing still.
 @export var wetness: CatWetness
+## Optional: plays the attack animation when the cat attacks.
+@export var attack: CatAttack
 ## Seconds of standing still before the cat sits or lies down.
 @export var rest_delay: float = 5.0
 ## Horizontal speed (fraction of walk_speed) from which the walk becomes a run.
@@ -45,10 +48,14 @@ var _resting: bool = false
 func _ready() -> void:
 	sprite_frames = _build_frames()
 	animation_finished.connect(_on_animation_finished)
+	if attack != null:
+		attack.attack_started.connect(_on_attack_started)
 	play(&"idle")
 
 
 func _physics_process(delta: float) -> void:
+	if animation == &"attack" and is_playing():
+		return # the swipe plays out whatever the cat is doing
 	if controller.is_on_floor():
 		_update_grounded(delta)
 	else:
@@ -103,8 +110,23 @@ func _play(animation_name: StringName) -> void:
 		play(animation_name)
 
 
+## Holds the current frame for a moment: the "hit stop" that makes a hit feel solid.
+func freeze(seconds: float) -> void:
+	speed_scale = 0.0
+	get_tree().create_timer(seconds).timeout.connect(func() -> void: speed_scale = 1.0)
+
+
+func _on_attack_started() -> void:
+	_idle_time = 0.0
+	_resting = false
+	speed_scale = 1.0
+	play(&"attack")
+
+
 func _on_animation_finished() -> void:
 	match animation:
+		&"attack":
+			play(&"idle")
 		&"land":
 			play(&"idle")
 		&"shake":

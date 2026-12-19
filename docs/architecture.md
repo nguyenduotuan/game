@@ -199,6 +199,10 @@ Keyboard/mouse and mobile UI controls should trigger the same actions. Gameplay 
 
 - Hub: shared camera.
 - Game modes: mode-selected camera behavior.
+## 8c. Combat
+
+`CatAttack` (input to rule) and `AnimalHealth` (hit points and hit presentation) are the combat boundary; neither knows about the other's internals beyond `take_hit()`, `can_be_hit()`, `hit_center()` and the `attackable` group. `CatAnimator` only listens to `attack_started`. Animals keep their own reactions and decide what `is_hittable()` means (a mouse in its hole is not).
+
 - Avoid building split-screen unless a chosen game mode requires it.
 
 ## 10. Maintainability rules

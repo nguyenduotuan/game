@@ -2,7 +2,11 @@ class_name Fish
 extends Node2D
 ## A pond fish. It cruises between wander points, turns with a body squash, keeps
 ## a little distance from other fish, and darts away (faster than a cat walks)
-## when a cat comes close. Presentation only.
+## when a cat comes close. One hit kills it: it turns belly-up with X eyes and
+## drifts to the surface.
+
+## Emitted when the fish (alive or dead) is removed, so the level can add another.
+signal gone
 
 const SHEET: Texture2D = preload("res://assets/sprites/fish_sheet.png")
 const CELL := Vector2i(18, 10)
@@ -14,6 +18,8 @@ const DART_SPEED := 150.0
 const DART_SECONDS := 0.9
 const EDGE_MARGIN := 5.0
 const TURN_RATE := 7.0
+const CORPSE_SECONDS := 4.5
+const FLOAT_SPEED := -9.0
 
 ## World-space rectangle the fish's centre must stay inside. Set before adding to the tree.
 var water_rect: Rect2
@@ -25,8 +31,12 @@ var _retarget_in: float = 0.0
 var _cruise_speed: float = 18.0
 var _dart_time: float = 0.0
 var _dart_direction: Vector2 = Vector2.ZERO
+var _dead: bool = false
+var _corpse_time: float = 0.0
 
 @onready var _sprite: AnimatedSprite2D = $Sprite
+@onready var _health: AnimalHealth = $Health
+@onready var _dead_mark: Sprite2D = $DeadMark
 
 
 func _ready() -> void:
@@ -36,9 +46,13 @@ func _ready() -> void:
 	_sprite.frame = randi() % 6
 	_cruise_speed = randf_range(13.0, 24.0)
 	_pick_target()
+	_health.died.connect(_on_died)
 
 
 func _physics_process(delta: float) -> void:
+	if _dead:
+		_update_death(delta)
+		return
 	var cat_offset := CatSense.offset_from_nearest(get_tree(), global_position)
 	if cat_offset != Vector2.INF and cat_offset.length() < FLEE_DISTANCE:
 		_start_dart(cat_offset)
@@ -51,6 +65,31 @@ func _physics_process(delta: float) -> void:
 	_velocity = _velocity.lerp(desired, 1.0 - exp(-response * delta))
 	global_position = _clamped(global_position + _velocity * delta)
 	_animate(delta)
+
+
+func _on_died(direction: Vector2) -> void:
+	_dead = true
+	_velocity = Vector2(direction.x * 40.0, -10.0)
+	_corpse_time = CORPSE_SECONDS
+	_sprite.pause()
+	_sprite.flip_v = true
+	_dead_mark.visible = true
+	_dead_mark.position = Vector2(4.6 * signf(_sprite.scale.x), 0.8)
+
+
+## Floats up to the surface belly-up, drifting and bobbing, then fades away.
+func _update_death(delta: float) -> void:
+	_corpse_time -= delta
+	var surface_y := water_rect.position.y - 6.0
+	var rise := FLOAT_SPEED if global_position.y > surface_y else 0.0
+	_velocity = _velocity.lerp(Vector2(_velocity.x * 0.9, rise), 1.0 - exp(-2.0 * delta))
+	global_position += _velocity * delta
+	global_position.y += sin(Time.get_ticks_msec() * 0.004 + get_instance_id()) * 3.0 * delta
+	_sprite.modulate.a = clampf(_corpse_time, 0.0, 1.0)
+	_dead_mark.modulate.a = _sprite.modulate.a
+	if _corpse_time <= 0.0:
+		gone.emit()
+		queue_free()
 
 
 func _start_dart(cat_offset: Vector2) -> void:

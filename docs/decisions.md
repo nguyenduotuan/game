@@ -403,6 +403,18 @@ Build and test on the actual PC and mobile target devices. Downloadable tester b
 
 **Scope:** The animals only react to the cat. There is no catching, eating or ecosystem simulation (still deferred). Animals are not networked; with multiplayer they should be local presentation or host-spawned (TD-016).
 
+### TD-039 — Cat attack and animal hits
+
+**Status:** Accepted (2026-12-19, requested by the project owner; hunting was previously deferred)  
+**Decision:** The cat attacks with the shared `primary_attack` action: **K or left mouse click** on PC, the **ATK button** on touch (`J` and right click are now `ability_primary`). `CatAttack` (child `Attack` node) owns the rule: a 0.42 s cooldown, a swipe animation, and 0.13 s later every attackable thing in a box in front of the cat (24 x 20 px) takes 1 damage. Attackable things carry an `AnimalHealth` child (group `attackable`) that owns hit points, the white flash, spark, debris and floating text; the animal listens to `damaged` / `died` and reacts in its own way (stun and knockback, panic, tumble, float). `CombatFx` holds the shared effects.
+- Hit points: mouse 2 (stun, knockback, then panic), fish 1, bird 1. A kill shows KO!, the XP gained, a bigger spark burst and a short hit-stop, and awards XP through `CatVitals.add_xp` (mouse 10, fish 8, bird 12).
+- Killed animals leave a corpse (X eyes, belly-up) that fades after a few seconds; `Wildlife` brings replacements for fish and mice after 18-32 s.
+- On mobile builds the emulated left-click binding is removed from `primary_attack`, because every touch also emits a click (needed by menus) and the joystick would otherwise attack.
+
+**Scope:** There is no eating, loot, enemy attacks or damage to the cat; animals only flee. The attack is local presentation plus rules for now; with multiplayer the host must validate hits (TD-016).
+
+## 12. Deferred features
+
 Unless explicitly reintroduced, the following are outside the MVP:
 
 - Large open world and procedural terrain.

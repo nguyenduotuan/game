@@ -193,9 +193,9 @@ primary_attack={
 "meta_pressed": false,
 "pressed": false,
 "keycode": 0,
-"physical_keycode": 74,
+"physical_keycode": 75,
 "key_label": 0,
-"unicode": 106,
+"unicode": 107,
 "location": 0,
 "echo": false,
 "script": null
@@ -232,9 +232,9 @@ ability_primary={
 "meta_pressed": false,
 "pressed": false,
 "keycode": 0,
-"physical_keycode": 75,
+"physical_keycode": 74,
 "key_label": 0,
-"unicode": 107,
+"unicode": 106,
 "location": 0,
 "echo": false,
 "script": null

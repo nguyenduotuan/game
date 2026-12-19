@@ -18,7 +18,9 @@ const BIRD_SCENE: PackedScene = preload("res://scenes/wildlife/bird.tscn")
 ## Chance that a bird arrives with a small flock.
 @export_range(0.0, 1.0) var flock_chance: float = 0.3
 ## Bird altitude range, in pixels below the top of the screen.
-@export var bird_altitude: Vector2 = Vector2(76.0, 170.0)
+@export var bird_altitude: Vector2 = Vector2(76.0, 192.0)
+## Seconds before a killed fish or mouse is replaced, chosen at random in this range.
+@export var respawn_delay: Vector2 = Vector2(18.0, 32.0)
 
 var _bird_timer: float = 0.0
 
@@ -34,9 +36,7 @@ func _ready() -> void:
 	var holes := _holes.get_children()
 	holes.shuffle()
 	for i in mini(mouse_count, holes.size()):
-		var mouse := MOUSE_SCENE.instantiate() as Mouse
-		mouse.home = holes[i] as MouseHole
-		_mice.add_child(mouse)
+		_spawn_mouse(holes[i] as MouseHole)
 	_bird_timer = randf_range(2.0, bird_delay_min)
 
 
@@ -47,10 +47,29 @@ func _process(delta: float) -> void:
 		spawn_birds()
 
 
+func _spawn_mouse(hole: MouseHole) -> void:
+	var mouse := MOUSE_SCENE.instantiate() as Mouse
+	mouse.home = hole
+	mouse.gone.connect(_replace_later.bind(_respawn_mouse))
+	_mice.add_child(mouse)
+
+
+func _respawn_mouse() -> void:
+	var holes := _holes.get_children()
+	if not holes.is_empty():
+		_spawn_mouse(holes.pick_random() as MouseHole)
+
+
+## Brings a replacement after a random delay, so killed animals do not empty the level.
+func _replace_later(respawn: Callable) -> void:
+	get_tree().create_timer(randf_range(respawn_delay.x, respawn_delay.y)).timeout.connect(respawn)
+
+
 func _spawn_fish(species: int) -> void:
 	var fish := FISH_SCENE.instantiate() as Fish
 	fish.species = species
 	fish.water_rect = pond_rect
+	fish.gone.connect(_replace_later.bind(_spawn_fish.bind(species)))
 	fish.position = Vector2(randf_range(pond_rect.position.x, pond_rect.end.x),
 			randf_range(pond_rect.position.y, pond_rect.end.y))
 	_fish.add_child(fish)

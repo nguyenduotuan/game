@@ -2,7 +2,11 @@ class_name Bird
 extends Node2D
 ## A small bird crossing the screen in bounding flight: a few wingbeats that climb,
 ## then wings tucked while it drops, giving the undulating path real finches fly.
-## It spawns just outside one screen edge and frees itself past the other.
+## It spawns just outside one screen edge and frees itself past the other. One hit
+## knocks it out of the sky: it tumbles down, lands on its back and fades.
+
+## Emitted when the bird (alive or dead) is removed.
+signal gone
 
 enum Phase { FLAP, TUCK, GLIDE }
 
@@ -18,6 +22,10 @@ const DROP_SPEED := 34.0
 const ALTITUDE_GAIN := 2.0
 const VERTICAL_ACCEL := 300.0
 const OFFSCREEN_MARGIN := 40.0
+const FALL_GRAVITY := 420.0
+const CORPSE_SECONDS := 3.5
+## Feather colours per species, for the hit burst.
+const FEATHER_COLORS: Array[Color] = [Color(0.3, 0.52, 0.85), Color(0.84, 0.28, 0.3), Color(0.62, 0.44, 0.3)]
 
 var _direction: float = 1.0
 var _speed: float = 180.0
@@ -26,8 +34,14 @@ var _vy: float = 0.0
 var _phase: Phase = Phase.FLAP
 var _phase_time: float = 0.0
 var _age: float = 0.0
+var _dead: bool = false
+var _fall_velocity: Vector2 = Vector2.ZERO
+var _corpse_time: float = 0.0
+var _landed: bool = false
 
 @onready var _sprite: AnimatedSprite2D = $Sprite
+@onready var _health: AnimalHealth = $Health
+@onready var _dead_mark: Sprite2D = $DeadMark
 
 
 ## Call before adding to the tree. `home_y` is the altitude the bird bobs around.
@@ -41,11 +55,16 @@ func setup(species: int, direction: float, speed: float, home_y: float) -> void:
 func _ready() -> void:
 	_sprite.sprite_frames = SheetFrames.build(SHEET, CELL, ANIMATIONS, get_meta(&"species", 0))
 	_sprite.flip_h = _direction < 0.0
+	_health.debris_color = FEATHER_COLORS[get_meta(&"species", 0)]
+	_health.died.connect(_on_died)
 	_phase_time = randf_range(0.2, 0.5)
 	_start(Phase.FLAP)
 
 
 func _physics_process(delta: float) -> void:
+	if _dead:
+		_update_death(delta)
+		return
 	_age += delta
 	_phase_time -= delta
 	var error := global_position.y - _home_y # positive = too low
@@ -61,6 +80,43 @@ func _physics_process(delta: float) -> void:
 	global_position += Vector2(_direction * _speed, _vy) * delta
 	if _is_gone():
 		queue_free()
+
+
+func _on_died(direction: Vector2) -> void:
+	_dead = true
+	_fall_velocity = Vector2(direction.x * 45.0 + _direction * _speed * 0.3, -35.0)
+	_corpse_time = CORPSE_SECONDS
+	_sprite.play(&"tuck")
+
+
+## Tumbles down, lands belly-up with X eyes, then fades. Over water it just falls away.
+func _update_death(delta: float) -> void:
+	if not _landed:
+		_fall_velocity.y += FALL_GRAVITY * delta
+		_fall_velocity.x = move_toward(_fall_velocity.x, 0.0, 40.0 * delta)
+		global_position += _fall_velocity * delta
+		_sprite.rotation += signf(_fall_velocity.x if _fall_velocity.x != 0.0 else _direction) * TAU * 1.6 * delta
+		var surface_y := SurfaceProbe.find(self, global_position.x, global_position.y - 8.0, 40.0)
+		if not is_nan(surface_y) and global_position.y >= surface_y - 3.0 and _fall_velocity.y > 0.0:
+			_landed = true
+			global_position.y = surface_y - 3.0
+			_sprite.rotation = 0.0
+			_sprite.flip_v = true
+			_dead_mark.visible = true
+			_dead_mark.position = Vector2(5.0 * (-1.0 if _sprite.flip_h else 1.0), 2.4)
+		elif global_position.y > 400.0:
+			_remove()
+		return
+	_corpse_time -= delta
+	_sprite.modulate.a = clampf(_corpse_time, 0.0, 1.0)
+	_dead_mark.modulate.a = _sprite.modulate.a
+	if _corpse_time <= 0.0:
+		_remove()
+
+
+func _remove() -> void:
+	gone.emit()
+	queue_free()
 
 
 func _next_phase() -> void:
