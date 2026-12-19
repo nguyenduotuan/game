@@ -192,7 +192,7 @@ func _move_towards(x: float, speed: float, delta: float) -> bool:
 	return true
 
 
-func _on_damaged(direction: Vector2, _remaining: int) -> void:
+func _on_damaged(direction: Vector2, _remaining: float) -> void:
 	_state = State.STUNNED
 	_timer = STUN_SECONDS
 	_knock_speed = direction.x * KNOCKBACK_SPEED

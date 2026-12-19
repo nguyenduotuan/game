@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="CatRace" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/classes/cat_race.gd" id="1_race"]
+[ext_resource type="Script" path="res://scripts/classes/cat_stats.gd" id="2_stats"]
+[ext_resource type="Script" path="res://scripts/classes/cat_passive.gd" id="3_passive"]
+[ext_resource type="Script" path="res://scripts/abilities/cat_ability.gd" id="4_ability"]
+[ext_resource type="Texture2D" path="res://assets/sprites/cat_sheet_russian_blue.png" id="5_sheet"]
+
+[sub_resource type="Resource" id="Stats"]
+script = ExtResource("2_stats")
+strength = 4
+dexterity = 5
+defense = 5
+speed = 6
+
+[sub_resource type="Resource" id="Passive"]
+script = ExtResource("3_passive")
+display_name = "Keen Eyes"
+description = "Ranged shots fly 30% faster"
+projectile_speed_bonus = 0.3
+
+[sub_resource type="Resource" id="Neutral"]
+script = ExtResource("4_ability")
+id = &"russian_blue_frost_shard"
+display_name = "Frost Shard"
+description = "Long-range icy shard"
+slot = 0
+kind = 0
+cooldown = 3.5
+damage = 10.0
+speed = 230.0
+duration = 1.1
+color = Color(0.62, 0.86, 1, 1)
+
+[sub_resource type="Resource" id="Side"]
+script = ExtResource("4_ability")
+id = &"russian_blue_glide_slash"
+display_name = "Glide Slash"
+description = "Gliding claw slash"
+slot = 1
+kind = 1
+cooldown = 4.5
+damage = 10.0
+speed = 280.0
+duration = 0.2
+color = Color(0.62, 0.86, 1, 1)
+
+[sub_resource type="Resource" id="Up"]
+script = ExtResource("4_ability")
+id = &"russian_blue_blue_leap"
+display_name = "Blue Leap"
+description = "Graceful, very high jump"
+slot = 2
+kind = 2
+cooldown = 5.5
+speed = 300.0
+color = Color(0.62, 0.86, 1, 1)
+
+[sub_resource type="Resource" id="Down"]
+script = ExtResource("4_ability")
+id = &"russian_blue_frost_guard"
+display_name = "Frost Guard"
+description = "Icy coat: -60% damage 1s"
+slot = 3
+kind = 4
+cooldown = 6.0
+duration = 1.0
+guard_reduction = 0.6
+color = Color(0.62, 0.86, 1, 1)
+
+[resource]
+script = ExtResource("1_race")
+id = &"russian_blue"
+display_name = "Russian Blue"
+archetype = "Marksman"
+description = "A calm sniper that fights from a distance."
+stats = SubResource("Stats")
+abilities = Array[ExtResource("4_ability")]([SubResource("Neutral"), SubResource("Side"), SubResource("Up"), SubResource("Down")])
+passive = SubResource("Passive")
+sheet = ExtResource("5_sheet")
+accent = Color(0.55, 0.72, 0.95, 1)

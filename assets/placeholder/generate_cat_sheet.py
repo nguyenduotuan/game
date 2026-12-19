@@ -417,14 +417,50 @@ def render(pose):
     return img
 
 
-def main():
+# Per-race palettes (placeholder art). Tabby is the base palette above and keeps cat_sheet.png.
+RACE_PALETTES = {
+    "maine_coon": dict(
+        FUR=(150, 108, 72, 255), FUR_LIGHT=(190, 148, 102, 255), FUR_SHADE=(112, 78, 52, 255),
+        STRIPE=(68, 46, 34, 255), CREAM=(228, 202, 162, 255), FAR_FUR=(112, 78, 52, 255),
+        FAR_STRIPE=(52, 36, 30, 255), FAR_CREAM=(190, 166, 130, 255), HALO=(96, 62, 40, 255),
+        EYE=(236, 196, 72, 255)),
+    "siamese": dict(
+        FUR=(234, 216, 186, 255), FUR_LIGHT=(250, 238, 214, 255), FUR_SHADE=(198, 176, 148, 255),
+        STRIPE=(84, 58, 50, 255), CREAM=(248, 238, 218, 255), FAR_FUR=(190, 170, 140, 255),
+        FAR_STRIPE=(60, 42, 40, 255), FAR_CREAM=(216, 200, 172, 255), HALO=(150, 124, 100, 255),
+        EYE=(112, 176, 244, 255), EAR_IN=(210, 132, 132, 255)),
+    "bengal": dict(
+        FUR=(226, 164, 62, 255), FUR_LIGHT=(248, 204, 112, 255), FUR_SHADE=(186, 122, 42, 255),
+        STRIPE=(66, 40, 26, 255), CREAM=(252, 232, 192, 255), FAR_FUR=(172, 110, 40, 255),
+        FAR_STRIPE=(52, 32, 24, 255), FAR_CREAM=(224, 198, 150, 255), HALO=(140, 86, 34, 255),
+        EYE=(104, 204, 124, 255)),
+    "russian_blue": dict(
+        FUR=(126, 142, 168, 255), FUR_LIGHT=(172, 188, 210, 255), FUR_SHADE=(94, 108, 136, 255),
+        STRIPE=(78, 90, 116, 255), CREAM=(152, 166, 188, 255), FAR_FUR=(92, 104, 130, 255),
+        FAR_STRIPE=(70, 80, 104, 255), FAR_CREAM=(128, 140, 164, 255), HALO=(70, 82, 110, 255),
+        EYE=(122, 232, 132, 255), EAR_IN=(190, 140, 162, 255)),
+}
+BASE_PALETTE = {name: globals()[name] for name in RACE_PALETTES["maine_coon"]}
+
+
+def render_sheet():
     columns = max(len(frames) for _, _, frames in ANIMATIONS.values())
     sheet = Image.new("RGBA", (columns * CELL_W, len(ANIMATIONS) * CELL_H), (0, 0, 0, 0))
     for row, (name, (fps, loops, frames)) in enumerate(ANIMATIONS.items()):
         for col, pose in enumerate(frames):
             sheet.paste(render(pose), (col * CELL_W, row * CELL_H))
+    return sheet
+
+
+def main():
+    columns = max(len(frames) for _, _, frames in ANIMATIONS.values())
+    for row, (name, (fps, loops, frames)) in enumerate(ANIMATIONS.items()):
         print(f"row {row}: {name:9s} frames={len(frames):2d} fps={fps:5.1f} loop={loops}")
-    sheet.save("assets/sprites/cat_sheet.png")
+    render_sheet().save("assets/sprites/cat_sheet.png")
+    for race, palette in RACE_PALETTES.items():
+        globals().update(palette)
+        render_sheet().save(f"assets/sprites/cat_sheet_{race}.png")
+        globals().update(BASE_PALETTE)
 
 
 if __name__ == "__main__":

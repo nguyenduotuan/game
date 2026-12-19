@@ -1,33 +1,26 @@
 class_name AnimalHealth
-extends Node
+extends Hittable
 ## Health and hit feedback for an attackable animal (a child of the animal).
 ##
-## Owns the damage rule (hit points) and the hit presentation: white flash,
-## impact spark, debris and floating text. The animal itself decides how it
-## reacts by listening to `damaged` and `died` (knock back, flee, tumble ...).
+## Owns the damage rule (hit points, on the cat's damage scale: a basic attack deals
+## 10) and the hit presentation: white flash, impact spark, debris and floating text.
+## The animal itself decides how it reacts by listening to `damaged` and `died`
+## (knock back, flee, tumble ...).
 
-signal damaged(direction: Vector2, remaining: int)
+signal damaged(direction: Vector2, remaining: float)
 signal died(direction: Vector2)
 
-const GROUP := &"attackable"
 const FLASH_SHADER: Shader = preload("res://assets/shaders/hit_flash.gdshader")
 const FLASH_SECONDS := 0.16
 
-@export var max_health: int = 1
-## Experience the cat gets for killing it.
-@export var xp_reward: int = 5
-## Offset from the animal's origin to the middle of its body.
-@export var hit_offset: Vector2 = Vector2.ZERO
-## Extra reach around the body centre, so fast or small animals are still hittable.
-@export var hit_radius: float = 7.0
+@export var max_health: float = 10.0
 ## The sprite that flashes white.
 @export var sprite: CanvasItem
 @export var debris_color: Color = Color(0.8, 0.7, 0.6)
 ## Debris gravity; negative makes it rise (bubbles).
 @export var debris_gravity: float = 220.0
 
-var health: int
-var alive: bool = true
+var health: float
 
 var _body: Node2D
 var _material: ShaderMaterial
@@ -42,17 +35,13 @@ func _ready() -> void:
 	sprite.material = _material
 
 
-func hit_center() -> Vector2:
-	return _body.global_position + hit_offset
-
-
 ## The animal can say it is currently untouchable (hidden in a hole ...) with `is_hittable()`.
 func can_be_hit() -> bool:
 	return alive and (not _body.has_method(&"is_hittable") or _body.is_hittable())
 
 
 ## Returns true when this hit killed the animal.
-func take_hit(damage: int, attacker_position: Vector2) -> bool:
+func take_hit(damage: float, attacker_position: Vector2, _attacker: Node = null) -> bool:
 	if not can_be_hit():
 		return false
 	health -= damage
@@ -74,7 +63,7 @@ func take_hit(damage: int, attacker_position: Vector2) -> bool:
 		_shake()
 		CombatFx.spark(effects_parent, center, false)
 		CombatFx.burst(effects_parent, center, debris_color, 7, away, debris_gravity)
-		CombatFx.popup(effects_parent, center + Vector2(0.0, -10.0), str(damage), Color(1.0, 1.0, 0.92))
+		CombatFx.popup(effects_parent, center + Vector2(0.0, -10.0), str(roundi(damage)), Color(1.0, 1.0, 0.92))
 		damaged.emit(away, health)
 	return killed
 

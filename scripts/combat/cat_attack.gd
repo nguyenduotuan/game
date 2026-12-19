@@ -1,14 +1,16 @@
 class_name CatAttack
 extends Node
-## The cat's claw attack: press the attack action, swipe, and anything attackable
-## in front of the cat takes a hit shortly after (when the paw lands).
+## The cat's claw attack: when `controller.attack_requested` is set (LocalCatInput does
+## it for the shared `primary_attack` action; a bot does it directly), swipe, and
+## anything attackable in front of the cat takes a hit shortly after (when the paw lands).
 ##
-## Keyboard (K), mouse click and the touch ATK button all press the shared
-## `primary_attack` action, so there is no device-specific code here except one
-## mobile fix (see _ready).
+## `land_hit()` is the single place where a hit on a target is applied and rewarded
+## (experience, lifesteal); abilities and projectiles use it too.
+## Keyboard (K), mouse click and the touch ATK button all press `primary_attack`,
+## so there is no device-specific code here except one mobile fix (see _ready).
 
 signal attack_started
-signal hit_landed(target: AnimalHealth, killed: bool)
+signal hit_landed(target: Hittable, killed: bool)
 
 const ACTION := &"primary_attack"
 
@@ -16,13 +18,16 @@ const ACTION := &"primary_attack"
 ## The node that mirrors with the cat's facing (scale.x is its sign).
 @export var visual: Node2D
 @export var animator: CatAnimator
-## Optional: gets experience for kills.
+## Optional: gets experience for kills and lifesteal healing.
 @export var vitals: CatVitals
-@export var damage: int = 1
+## Optional: the race scales damage and cooldown.
+@export var race_state: CatRaceState
+## Base damage of one swipe (on the cat's damage scale, see Hittable).
+@export var damage: float = DamageRules.BASIC_ATTACK_DAMAGE
 @export var reach: float = 28.0
 ## Covers the body and reaches a little below the feet and above the head, so low animals can be hit.
 @export var height: float = 36.0
-@export var cooldown: float = 0.42
+@export var cooldown: float = DamageRules.BASIC_ATTACK_COOLDOWN
 ## Seconds from the button press to the paw landing.
 @export var strike_delay: float = 0.13
 
@@ -44,47 +49,46 @@ static func remove_mouse_bindings(action: StringName) -> void:
 
 func _physics_process(delta: float) -> void:
 	_cooldown_left = maxf(0.0, _cooldown_left - delta)
-	if Input.is_action_just_pressed(ACTION) and _can_attack():
+	var requested := controller.attack_requested
+	controller.attack_requested = false
+	if requested and _cooldown_left <= 0.0:
 		start_attack()
 
 
 func start_attack() -> void:
-	_cooldown_left = cooldown
+	_cooldown_left = cooldown * (race_state.cooldown_multiplier() if race_state != null else 1.0)
 	attack_started.emit()
 	var slash := CombatFx.slash(visual, Vector2(19.0, -8.0))
 	slash.scale = Vector2(1.15, 1.6)
 	get_tree().create_timer(strike_delay).timeout.connect(_strike)
 
 
-func _can_attack() -> bool:
-	if _cooldown_left > 0.0:
-		return false
-	# Menus (the inventory) switch the cat's input off.
-	var input := controller.get_node_or_null(^"LocalInput")
-	return input == null or not ("input_enabled" in input) or input.input_enabled
-
-
 func _strike() -> void:
-	if not is_inside_tree():
+	if not is_inside_tree() or (vitals != null and vitals.is_dead()):
 		return
 	var facing := signf(visual.scale.x)
 	if facing == 0.0:
 		facing = 1.0
 	var origin := controller.global_position
 	var zone := Rect2(origin + Vector2(-5.0 if facing > 0.0 else -reach + 5.0, -height + 8.0), Vector2(reach, height))
+	var final_damage := race_state.outgoing_damage(damage) if race_state != null else damage
 	var hits := 0
-	var kills := 0
-	for node: Node in get_tree().get_nodes_in_group(AnimalHealth.GROUP):
-		var target := node as AnimalHealth
-		if not target.can_be_hit() or not zone.grow(target.hit_radius).has_point(target.hit_center()):
-			continue
-		var reward := target.xp_reward
-		var killed := target.take_hit(damage, origin)
+	for target in Hittable.in_rect(get_tree(), zone, controller):
+		land_hit(target, final_damage)
 		hits += 1
-		if killed:
-			kills += 1
-			if vitals != null:
-				vitals.add_xp(reward)
-		hit_landed.emit(target, killed)
 	if hits > 0 and animator != null:
 		animator.freeze(0.06)
+
+
+## Applies one hit of `final_damage` (already scaled by the attacker's stats) to `target`
+## and handles the rewards. Returns true when the target was killed.
+func land_hit(target: Hittable, final_damage: float) -> bool:
+	var reward := target.xp_reward
+	var killed := target.take_hit(final_damage, controller.global_position, controller)
+	if vitals != null:
+		if killed:
+			vitals.add_xp(reward)
+		if race_state != null and race_state.lifesteal() > 0.0:
+			vitals.heal(final_damage * race_state.lifesteal())
+	hit_landed.emit(target, killed)
+	return killed

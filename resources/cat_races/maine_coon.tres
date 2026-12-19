@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="CatRace" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/classes/cat_race.gd" id="1_race"]
+[ext_resource type="Script" path="res://scripts/classes/cat_stats.gd" id="2_stats"]
+[ext_resource type="Script" path="res://scripts/classes/cat_passive.gd" id="3_passive"]
+[ext_resource type="Script" path="res://scripts/abilities/cat_ability.gd" id="4_ability"]
+[ext_resource type="Texture2D" path="res://assets/sprites/cat_sheet_maine_coon.png" id="5_sheet"]
+
+[sub_resource type="Resource" id="Stats"]
+script = ExtResource("2_stats")
+strength = 6
+dexterity = 2
+defense = 8
+speed = 4
+
+[sub_resource type="Resource" id="Passive"]
+script = ExtResource("3_passive")
+display_name = "Thick Mane"
+description = "-20% damage taken under 40% HP"
+low_health_threshold = 0.4
+low_health_reduction = 0.2
+
+[sub_resource type="Resource" id="Neutral"]
+script = ExtResource("4_ability")
+id = &"maine_coon_hairball_lob"
+display_name = "Hairball Lob"
+description = "Heavy, slow hairball"
+slot = 0
+kind = 0
+cooldown = 6.0
+damage = 16.0
+speed = 150.0
+duration = 0.8
+color = Color(0.78, 0.6, 0.42, 1)
+
+[sub_resource type="Resource" id="Side"]
+script = ExtResource("4_ability")
+id = &"maine_coon_bulldoze"
+display_name = "Bulldoze"
+description = "Barrels through enemies"
+slot = 1
+kind = 1
+cooldown = 7.0
+damage = 18.0
+speed = 210.0
+duration = 0.25
+color = Color(0.78, 0.6, 0.42, 1)
+
+[sub_resource type="Resource" id="Up"]
+script = ExtResource("4_ability")
+id = &"maine_coon_heavy_hop"
+display_name = "Heavy Hop"
+description = "Short, weighty recovery"
+slot = 2
+kind = 2
+cooldown = 7.0
+speed = 270.0
+color = Color(0.78, 0.6, 0.42, 1)
+
+[sub_resource type="Resource" id="Down"]
+script = ExtResource("4_ability")
+id = &"maine_coon_fur_fortress"
+display_name = "Fur Fortress"
+description = "Fluffs up: -75% damage 1.5s"
+slot = 3
+kind = 4
+cooldown = 9.0
+duration = 1.5
+guard_reduction = 0.75
+color = Color(0.78, 0.6, 0.42, 1)
+
+[resource]
+script = ExtResource("1_race")
+id = &"maine_coon"
+display_name = "Maine Coon"
+archetype = "Tank"
+description = "A huge, tough cat. Slow to strike, hard to hurt."
+stats = SubResource("Stats")
+abilities = Array[ExtResource("4_ability")]([SubResource("Neutral"), SubResource("Side"), SubResource("Up"), SubResource("Down")])
+passive = SubResource("Passive")
+sheet = ExtResource("5_sheet")
+accent = Color(0.7, 0.5, 0.32, 1)
