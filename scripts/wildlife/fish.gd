@@ -47,6 +47,7 @@ func _ready() -> void:
 	_cruise_speed = randf_range(13.0, 24.0)
 	_pick_target()
 	_health.died.connect(_on_died)
+	EntityBar.attach(self, _health, -9.0, 10.0)
 
 
 func _physics_process(delta: float) -> void:
@@ -68,6 +69,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_died(direction: Vector2) -> void:
+	var world := get_tree().get_first_node_in_group(&"forest_world") as World
+	if world != null:
+		world.spawn_animal_food("fish_meat", global_position, 0.65)
 	_dead = true
 	_velocity = Vector2(direction.x * 40.0, -10.0)
 	_corpse_time = CORPSE_SECONDS

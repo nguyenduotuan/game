@@ -3,11 +3,11 @@
 **Status:** Initial incremental plan  
 **Last updated:** 2026-12-19
 
-The roadmap prioritizes working, testable milestones. The first game mode is not yet selected, so mode-specific development must wait for that design decision.
+The roadmap prioritizes working, testable milestones. Soulmate is the selected initial co-op mode; its implementation and real-device validation are tracked below.
 
 ## Phase 0 — Project foundation
 
-- [x] Confirm exact Godot version (4.8-stable) and planned export targets. Export presets are not set up yet.
+- [x] Confirm exact Godot version (4.8-stable) and planned export targets. An Android debug export preset exists (TD-041); other platforms have none yet.
 - [x] Create Godot project and Git repository.
 - [x] Configure 480 × 270 initial internal resolution and pixel filtering.
 - [x] Configure 16 × 16 environment grid (TileSet with collision; placeholder art, see `assets/ASSETS.md`).
@@ -15,7 +15,7 @@ The roadmap prioritizes working, testable milestones. The first game mode is not
 - [x] Establish naming, folder and responsibility conventions.
 - [x] Add a minimal test setup when there is code worth testing.
 
-**Status:** Implemented and tested on Linux (headless tests and windowed render). Still to verify: Windows, Android and iOS.
+**Status:** Implemented and tested on Linux (headless tests and windowed render). Android builds a signed debug APK but is not yet run on a device. Still to verify: Windows, Android on a device and iOS.
 
 **Exit condition:** A clean project opens and runs on the initial PC and mobile test targets.
 
@@ -44,14 +44,14 @@ The roadmap prioritizes working, testable milestones. The first game mode is not
 
 ## Phase 3 — Multiplayer foundation
 
-- [ ] Implement host creation and client joining.
-- [ ] Implement LAN discovery.
-- [ ] Implement manual IP and port connection.
-- [ ] Set an 8-player configurable session limit.
-- [ ] Synchronize player presence, movement and required animation state.
-- [ ] Add disconnect handling.
-- [ ] End sessions cleanly when the host disconnects.
-- [ ] Test LAN on multiple devices.
+- [x] Implement host creation and client joining (party menu and lobby, TD-040).
+- [x] Implement LAN discovery (UDP broadcast).
+- [x] Implement manual IP connection (the port is fixed in `SessionConfig`; there is no port field).
+- [x] Set an 8-player configurable session limit (the host picks 2-8).
+- [x] Synchronize player presence, movement and required animation state.
+- [x] Add disconnect handling.
+- [x] End sessions cleanly when the host disconnects.
+- [ ] Test LAN on multiple devices (only loopback processes are tested so far).
 - [ ] Test direct-IP connectivity on networks where the host is reachable.
 
 **Exit condition:** Multiple players can join and see one another in a test environment.
@@ -68,23 +68,27 @@ The roadmap prioritizes working, testable milestones. The first game mode is not
 
 **Exit condition:** Players can gather in the shared hub and prepare a hosted session.
 
-## Phase 5 — First game mode
+## Phase 5 — Soulmate co-op
 
-**Blocked until the first game mode is selected and specified.**
+- [x] Define a two-player shared-heart objective and completion rules.
+- [x] Add three stages with hazards, climbable walls, stacking and attackable firing enemies.
+- [x] Connect the mode to the LAN party, race selection and host-authoritative session lifecycle.
+- [x] Show shared run results, including time, knockouts and enemies defeated.
+- [x] Add headless checks for mode flow, level completion and wall movement.
+- [ ] Test two real LAN devices and mobile touch controls.
 
-- [ ] Define objective, rules and completion conditions.
-- [ ] Define player count and class/ability rules.
-- [ ] Build a small map and playable loop.
-- [ ] Connect the mode to the session lifecycle.
-- [ ] Implement results and return flow.
-- [ ] Test with multiple players on PC and mobile.
-
-**Exit condition:** A complete session can start, be played, finish and return players to the expected flow.
+**Exit condition:** Two players can start, finish all three levels and return from results on supported devices.
 
 ## Phase 6 — Polish and expansion
 
+- [x] Add endless forest waves to Infinite, with host-authoritative spirits and a boss every fifth level.
+- [x] Add persistent food/equipment inventory, rarity-based drops, equipment stats and inventory icons.
+- [x] Add a Cards mode with a card game menu, rustic card art, a wooden table and solo and LAN Blackjack with a dealer cat.
+- [ ] Add Blackjack betting, double down and split if wanted; add Mau Mau, Uno, Go Fish and other card games one at a time.
+- [ ] Test Blackjack between multiple real LAN devices and on touch.
+- [ ] Test Infinite waves and loot between multiple real LAN devices.
 - [ ] Improve visual consistency and animation quality.
-- [ ] Add sound effects and music. (Looping background music track added; sound effects and volume settings pending.)
+- [ ] Add sound effects and music. (Looping per-screen music tracks added; sound effects and volume settings pending.)
 - [ ] Improve accessibility and settings.
 - [ ] Test performance and usability on target devices.
 - [ ] Add further cat classes.
@@ -93,4 +97,4 @@ The roadmap prioritizes working, testable milestones. The first game mode is not
 
 ## Deferred / out of current scope
 
-Open-world generation, survival, hunger, hunting, crafting, story campaign, online accounts, cloud saves, global matchmaking and dedicated servers are not MVP tasks.
+Open-world generation, full survival simulation, broad hunting/ecosystem systems, crafting, story campaign, online accounts, cloud saves, global matchmaking and dedicated servers are not MVP tasks.

@@ -41,13 +41,16 @@ const SHAKE_DELAY := 0.3
 ## Horizontal speed (fraction of walk_speed) from which the walk becomes a run.
 @export_range(0.1, 1.0) var run_speed_ratio: float = 0.75
 
+## True for another player's cat: the pose is set by `play_driven`, not by the controller.
+var driven: bool = false
+
 var _idle_time: float = 0.0
 var _was_airborne: bool = false
 var _resting: bool = false
 
 
 func _ready() -> void:
-	sprite_frames = _build_frames(SHEET)
+	sprite_frames = build_frames(SHEET)
 	animation_finished.connect(_on_animation_finished)
 	if attack != null:
 		attack.attack_started.connect(_on_attack_started)
@@ -59,14 +62,24 @@ func set_sheet(sheet: Texture2D) -> void:
 	var current := animation
 	var current_frame := frame
 	var was_playing := is_playing()
-	sprite_frames = _build_frames(sheet)
+	sprite_frames = build_frames(sheet)
 	play(current)
 	set_frame_and_progress(current_frame, 0.0)
 	if not was_playing:
 		pause()
 
 
+## Shows the pose another player's client sent (multiplayer) instead of working it out here.
+func play_driven(animation_name: StringName, speed: float) -> void:
+	driven = true
+	if sprite_frames.has_animation(animation_name):
+		_play(animation_name)
+	speed_scale = speed
+
+
 func _physics_process(delta: float) -> void:
+	if driven:
+		return
 	if animation == &"attack" and is_playing():
 		return # the swipe plays out whatever the cat is doing
 	if controller.is_on_floor():
@@ -156,7 +169,7 @@ func _on_animation_finished() -> void:
 			play(&"lay_idle")
 
 
-func _build_frames(sheet: Texture2D) -> SpriteFrames:
+static func build_frames(sheet: Texture2D) -> SpriteFrames:
 	var frames := SpriteFrames.new()
 	frames.remove_animation(&"default")
 	for animation_name: StringName in ANIMATIONS:

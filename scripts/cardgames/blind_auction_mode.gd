@@ -24,6 +24,7 @@ const MAX_NAME_LENGTH := 9
 
 const EVENT_STATE := &"ba_state"
 const EVENT_BID := &"ba_bid"
+const EVENT_CONFIRM := &"ba_confirm"
 const EVENT_READY := &"ba_ready"
 
 var profile: PlayerProfile
@@ -51,6 +52,7 @@ func _ready() -> void:
 	_table.local_id = _local_id()
 	_table.names = _names
 	_table.bid_chosen.connect(_request_bid)
+	_table.bid_confirmed.connect(_request_confirm)
 	_next_button.text = "Again"
 	_next_button.pressed.connect(_start_game)
 	_leave_button.pressed.connect(exit_requested.emit)
@@ -141,6 +143,16 @@ func _start_game() -> void:
 		_after_change()
 
 
+func _select(id: int, card: int) -> void:
+	if _round.select(id, card):
+		_publish()
+
+
+func _confirm(id: int) -> void:
+	if _round.confirm(id):
+		_after_change()
+
+
 func _submit(id: int, card: int) -> void:
 	if _round.submit(id, card):
 		_after_change()
@@ -149,7 +161,7 @@ func _submit(id: int, card: int) -> void:
 func _bid_for_all_waiting() -> void:
 	for id in _round.ids:
 		if not _round.has_committed(id) and _is_bidding():
-			_submit(id, _round.bot_bid(id))
+			_submit(id, _round.picked(id) if _round.picked(id) >= 0 else _round.bot_bid(id))
 
 
 func _after_change() -> void:
@@ -212,9 +224,16 @@ func _publish() -> void:
 
 func _request_bid(card: int) -> void:
 	if _is_authority():
-		_submit(_local_id(), card)
+		_select(_local_id(), card)
 	else:
 		net.send_event(EVENT_BID, {"card": card}, NetSession.HOST_ID)
+
+
+func _request_confirm() -> void:
+	if _is_authority():
+		_confirm(_local_id())
+	else:
+		net.send_event(EVENT_CONFIRM, {}, NetSession.HOST_ID)
 
 
 func _on_net_event(sender_id: int, kind: StringName, data: Dictionary) -> void:
@@ -226,7 +245,10 @@ func _on_net_event(sender_id: int, kind: StringName, data: Dictionary) -> void:
 				_apply_snapshot()
 		EVENT_BID:
 			if _is_authority() and data.get("card") is int and not _bot_ids.has(sender_id):
-				_submit(sender_id, int(data["card"]))
+				_select(sender_id, int(data["card"]))
+		EVENT_CONFIRM:
+			if _is_authority() and not _bot_ids.has(sender_id):
+				_confirm(sender_id)
 		EVENT_READY:
 			if _is_authority():
 				_players_ready[sender_id] = true
@@ -269,10 +291,10 @@ func _sign_message() -> String:
 			if not _snapshot["ids"].has(me):
 				return "Watching  %d" % ceili(_bid_left)
 			if bool(_snapshot["committed"].get(me, false)):
-				return "Waiting for the bid..."
+				return "Locked in. Waiting..."
 			var ties := int(_snapshot["ties"])
 			var prefix := "TIE x%d  " % ties if ties > 0 else ""
-			return "%sPick a bid  %d" % [prefix, ceili(_bid_left)]
+			return "%sPick, then confirm  %d" % [prefix, ceili(_bid_left)]
 		BlindAuctionRound.Phase.REVEAL:
 			var winner := int(_snapshot["reveal"].get("winner", 0))
 			if winner == 0:

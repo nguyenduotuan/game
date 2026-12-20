@@ -29,6 +29,20 @@
 [ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="20_br20c"]
 [ext_resource type="PackedScene" path="res://scenes/ui/inventory_panel.tscn" id="21_f511r"]
 [ext_resource type="Script" path="res://scripts/ui/inventory_panel.gd" id="22_0mmr8"]
+[ext_resource type="PackedScene" path="res://scenes/hub/profile_statue.tscn" id="23_statue"]
+[ext_resource type="PackedScene" path="res://scenes/hub/class_shrine.tscn" id="24_shrine"]
+[ext_resource type="PackedScene" path="res://scenes/hub/rune_totem.tscn" id="25_totem"]
+[ext_resource type="Script" path="res://scripts/ui/letterbox.gd" id="26_notice"]
+[ext_resource type="Script" path="res://scripts/ui/mailbox_panel.gd" id="27_mailbox"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_mountains.png" id="30_mtn"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_town.png" id="31_town"]
+[ext_resource type="Texture2D" path="res://assets/sprites/cottage_a.png" id="t_cottage_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/cottage_b.png" id="t_cottage_b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fence.png" id="t_fence"]
+[ext_resource type="Texture2D" path="res://assets/sprites/lamp_post.png" id="t_lamp_post"]
+[ext_resource type="Texture2D" path="res://assets/sprites/well.png" id="t_well"]
+[ext_resource type="Texture2D" path="res://assets/sprites/signpost.png" id="t_signpost"]
+[ext_resource type="Texture2D" path="res://assets/sprites/barrel.png" id="t_barrel"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
 blend_mode = 1
@@ -87,7 +101,7 @@ repeat_size = Vector2(480, 0)
 repeat_times = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="FarTrees" unique_id=1808305388]
-texture = ExtResource("3_a6kx1")
+texture = ExtResource("30_mtn")
 centered = false
 
 [node name="Fog" type="Parallax2D" parent="." unique_id=1675944080]
@@ -98,6 +112,15 @@ repeat_times = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="Fog" unique_id=1843099772]
 texture = ExtResource("4_w2rvg")
+centered = false
+
+[node name="TownSilhouette" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.18, 0)
+repeat_size = Vector2(480, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="TownSilhouette"]
+texture = ExtResource("31_town")
 centered = false
 
 [node name="MidTrees" type="Parallax2D" parent="." unique_id=1897174211]
@@ -151,23 +174,6 @@ texture = ExtResource("10_hn0up")
 centered = false
 flip_h = true
 
-[node name="Tree3" type="Sprite2D" parent="Trees" unique_id=1247774205]
-position = Vector2(228, 8)
-texture = ExtResource("11_3taf1")
-centered = false
-
-[node name="Tree4" type="Sprite2D" parent="Trees" unique_id=1302328319]
-modulate = Color(0.9, 0.95, 0.95, 1)
-position = Vector2(308, 8)
-texture = ExtResource("10_hn0up")
-centered = false
-
-[node name="Tree5" type="Sprite2D" parent="Trees" unique_id=1056114328]
-position = Vector2(492, 8)
-texture = ExtResource("9_cgwp2")
-centered = false
-flip_h = true
-
 [node name="Tree6" type="Sprite2D" parent="Trees" unique_id=1395102823]
 modulate = Color(0.9, 0.95, 0.95, 1)
 position = Vector2(560, 8)
@@ -192,13 +198,6 @@ texture = ExtResource("11_3taf1")
 centered = false
 flip_h = true
 
-[node name="Tree10" type="Sprite2D" parent="Trees" unique_id=1691925360]
-modulate = Color(0.9, 0.95, 0.95, 1)
-position = Vector2(186, 8)
-texture = ExtResource("9_cgwp2")
-centered = false
-flip_h = true
-
 [node name="Tree11" type="Sprite2D" parent="Trees" unique_id=103605796]
 position = Vector2(596, 8)
 texture = ExtResource("9_cgwp2")
@@ -215,7 +214,7 @@ position = Vector2(50, 135)
 shape = SubResource("RectangleShape2D_aqey8")
 
 [node name="Right" type="CollisionShape2D" parent="ForestWalls" unique_id=1976093806]
-position = Vector2(910, 135)
+position = Vector2(590, 135)
 shape = SubResource("RectangleShape2D_i4noa")
 
 [node name="Decor" type="TileMapLayer" parent="." unique_id=1220207622]
@@ -280,14 +279,98 @@ texture = ExtResource("13_hr7at")
 centered = false
 flip_h = true
 
+[node name="Town" type="Node2D" parent="."]
+
+[node name="CottageA0" type="Sprite2D" parent="Town"]
+position = Vector2(205, 192.0)
+texture = ExtResource("t_cottage_a")
+
+[node name="CottageB1" type="Sprite2D" parent="Town"]
+position = Vector2(455, 192.0)
+texture = ExtResource("t_cottage_b")
+
+[node name="Well2" type="Sprite2D" parent="Town"]
+position = Vector2(262, 204.0)
+texture = ExtResource("t_well")
+
+[node name="LampPost3" type="Sprite2D" parent="Town"]
+position = Vector2(178, 202.0)
+texture = ExtResource("t_lamp_post")
+
+[node name="LampPost4" type="Sprite2D" parent="Town"]
+position = Vector2(368, 202.0)
+texture = ExtResource("t_lamp_post")
+
+[node name="LampPost5" type="Sprite2D" parent="Town"]
+position = Vector2(530, 202.0)
+texture = ExtResource("t_lamp_post")
+
+[node name="Signpost6" type="Sprite2D" parent="Town"]
+position = Vector2(283, 209.0)
+texture = ExtResource("t_signpost")
+
+[node name="Barrel7" type="Sprite2D" parent="Town"]
+position = Vector2(438, 216.0)
+texture = ExtResource("t_barrel")
+
+[node name="Barrel8" type="Sprite2D" parent="Town"]
+position = Vector2(450, 216.0)
+texture = ExtResource("t_barrel")
+
+[node name="Fence9" type="Sprite2D" parent="Town"]
+position = Vector2(120, 215.0)
+texture = ExtResource("t_fence")
+
+[node name="Fence10" type="Sprite2D" parent="Town"]
+position = Vector2(152, 215.0)
+texture = ExtResource("t_fence")
+
+[node name="Fence11" type="Sprite2D" parent="Town"]
+position = Vector2(536, 215.0)
+texture = ExtResource("t_fence")
+
+[node name="Fence12" type="Sprite2D" parent="Town"]
+position = Vector2(568, 215.0)
+texture = ExtResource("t_fence")
+
+[node name="LampGlow0" parent="Town" instance=ExtResource("14_7qqel")]
+position = Vector2(178, 187)
+color = Color(1, 0.78, 0.45, 1)
+energy = 0.8
+texture = SubResource("GradientTexture2D_glow")
+script = ExtResource("15_aqey8")
+
+[node name="LampGlow1" parent="Town" instance=ExtResource("14_7qqel")]
+position = Vector2(368, 187)
+color = Color(1, 0.78, 0.45, 1)
+energy = 0.8
+texture = SubResource("GradientTexture2D_glow")
+script = ExtResource("15_aqey8")
+
+[node name="LampGlow2" parent="Town" instance=ExtResource("14_7qqel")]
+position = Vector2(530, 187)
+color = Color(1, 0.78, 0.45, 1)
+energy = 0.8
+texture = SubResource("GradientTexture2D_glow")
+script = ExtResource("15_aqey8")
+
 [node name="Teleporter" type="Area2D" parent="." unique_id=861325351 instance=ExtResource("10_3taf1")]
-position = Vector2(480, 224)
+position = Vector2(320, 224)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("11_hr7at")
 
+[node name="ProfileStatue" parent="." instance=ExtResource("23_statue")]
+position = Vector2(150, 224)
+
+[node name="ClassShrine" parent="." instance=ExtResource("24_shrine")]
+position = Vector2(410, 224)
+
+[node name="RuneTotem" parent="." instance=ExtResource("25_totem")]
+position = Vector2(492, 224)
+
 [node name="Cat" type="CharacterBody2D" parent="." unique_id=234579520 groups=["cats"] instance=ExtResource("12_v4svt")]
-position = Vector2(368, 224)
+position = Vector2(250, 224)
 collision_layer = 2
 script = ExtResource("13_ejbyo")
 
@@ -298,7 +381,7 @@ texture = ExtResource("20_7qqel")
 centered = false
 
 [node name="ForestEdgeRight" type="Sprite2D" parent="Foreground" unique_id=341998851]
-position = Vector2(840, 0)
+position = Vector2(520, 0)
 texture = ExtResource("20_7qqel")
 centered = false
 flip_h = true
@@ -320,19 +403,19 @@ centered = false
 flip_h = true
 
 [node name="FrontBush4" type="Sprite2D" parent="Foreground" unique_id=1793784090]
-position = Vector2(857.848, 201)
+position = Vector2(537.8, 201)
 texture = ExtResource("15_ejbyo")
 centered = false
 flip_h = true
 
 [node name="FrontBush5" type="Sprite2D" parent="Foreground" unique_id=733994886]
-position = Vector2(873.952, 201)
+position = Vector2(553.9, 201)
 texture = ExtResource("15_ejbyo")
 centered = false
 flip_h = true
 
 [node name="FrontBush6" type="Sprite2D" parent="Foreground" unique_id=607742185]
-position = Vector2(885.00977, 201)
+position = Vector2(565.0, 201)
 texture = ExtResource("15_ejbyo")
 centered = false
 flip_h = true
@@ -438,6 +521,13 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("20_br20c")
 
+[node name="Letterbox" type="Button" parent="UI"]
+offset_left = 6.0
+offset_top = 64.0
+offset_right = 30.0
+offset_bottom = 84.0
+script = ExtResource("26_notice")
+
 [node name="InventoryPanel" type="Control" parent="UI" unique_id=945834759 instance=ExtResource("21_f511r")]
 visible = false
 layout_mode = 3
@@ -449,3 +539,13 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("22_0mmr8")
 slot_style = SubResource("StyleBoxFlat_slot")
+
+[node name="MailboxPanel" type="Control" parent="UI"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("27_mailbox")

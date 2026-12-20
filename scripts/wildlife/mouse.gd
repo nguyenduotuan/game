@@ -56,6 +56,7 @@ func _ready() -> void:
 	_sprite.sprite_frames = SheetFrames.build(SHEET, CELL, ANIMATIONS)
 	_sprite.animation_finished.connect(_on_animation_finished)
 	_health.damaged.connect(_on_damaged)
+	EntityBar.attach(self, _health, -13.0, 10.0).hide_with = _sprite
 	_health.died.connect(_on_died)
 	_hole = home
 	global_position = home.global_position
@@ -210,6 +211,9 @@ func _slide(delta: float) -> void:
 
 
 func _on_died(direction: Vector2) -> void:
+	var world := get_tree().get_first_node_in_group(&"forest_world") as World
+	if world != null:
+		world.spawn_animal_food("mouse_meat", global_position, 0.7)
 	_state = State.DEAD
 	_sprite.play(&"idle")
 	_sprite.pause()

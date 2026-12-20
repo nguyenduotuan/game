@@ -155,6 +155,17 @@ def emblem_star():
     return img
 
 
+def emblem_claws():
+    """Three tapered claw scratches inside a ring, for the PvP mode."""
+    img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([1, 1, 30, 30], outline=WHITE)
+    for off in (-7, 0, 7):
+        x = 17 + off
+        d.polygon([(x + 5, 6), (x + 8, 6), (x - 3, 26), (x - 4, 26)], fill=WHITE)
+    return img
+
+
 ACTIVE = ((168, 126, 80), (190, 148, 98), (140, 100, 62), (100, 66, 40), (60, 38, 24))
 LOCKED = {
     "rust": ((78, 44, 36), (90, 52, 42), (64, 36, 30), (46, 28, 24), (30, 18, 16)),
@@ -173,6 +184,6 @@ if __name__ == "__main__":
         make_card(pal, seed, shade(WOOD, 0.55)).save(f"assets/ui/mode_menu/card_locked_{name}.png")
     make_focus().save("assets/ui/mode_menu/card_focus.png")
     for name, make in (("infinity", emblem_infinity), ("lock", emblem_lock),
-                       ("diamond", emblem_diamond), ("star", emblem_star)):
+                       ("diamond", emblem_diamond), ("star", emblem_star), ("claws", emblem_claws)):
         make().save(f"assets/ui/mode_menu/emblem_{name}.png")
     print("mode menu art generated")

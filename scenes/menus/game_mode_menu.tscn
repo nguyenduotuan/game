@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/game_mode_menu.gd" id="1_menu"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/bg_mode_menu.png" id="2_bg"]
@@ -6,13 +6,14 @@
 [ext_resource type="Texture2D" path="res://assets/ui/mode_menu/card_active_hover.png" id="4_card_hover"]
 [ext_resource type="Texture2D" path="res://assets/ui/mode_menu/card_active_pressed.png" id="5_card_pressed"]
 [ext_resource type="Texture2D" path="res://assets/ui/mode_menu/card_focus.png" id="6_card_focus"]
-[ext_resource type="Texture2D" path="res://assets/ui/mode_menu/card_locked_rust.png" id="7_rust"]
 [ext_resource type="Texture2D" path="res://assets/ui/mode_menu/card_locked_ochre.png" id="8_ochre"]
-[ext_resource type="Texture2D" path="res://assets/ui/mode_menu/card_locked_plum.png" id="9_plum"]
 [ext_resource type="Texture2D" path="res://assets/ui/mode_menu/emblem_infinity.png" id="10_infinity"]
-[ext_resource type="Texture2D" path="res://assets/ui/mode_menu/emblem_lock.png" id="11_lock"]
 [ext_resource type="Texture2D" path="res://assets/ui/mode_menu/emblem_diamond.png" id="12_diamond"]
-[ext_resource type="Texture2D" path="res://assets/ui/mode_menu/emblem_star.png" id="13_star"]
+[ext_resource type="Texture2D" path="res://assets/ui/mode_menu/emblem_cards.png" id="16_cards"]
+[ext_resource type="Texture2D" path="res://assets/ui/mode_menu/emblem_claws.png" id="14_claws"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_heart.png" id="15_heart"]
+
+[ext_resource type="Script" path="res://scripts/ui/wheel_scroll_container.gd" id="99_wheel"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_title"]
 font_size = 16
@@ -118,11 +119,18 @@ text = "Select Mode"
 label_settings = SubResource("LabelSettings_title")
 horizontal_alignment = 1
 
-[node name="Cards" type="HBoxContainer" parent="Center/Column"]
+[node name="Scroll" type="ScrollContainer" parent="Center/Column"]
+custom_minimum_size = Vector2(456, 166)
+layout_mode = 2
+script = ExtResource("99_wheel")
+vertical_scroll_mode = 0
+
+[node name="Cards" type="HBoxContainer" parent="Center/Column/Scroll"]
+layout_mode = 2
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="InfiniteButton" type="Button" parent="Center/Column/Cards"]
+[node name="InfiniteButton" type="Button" parent="Center/Column/Scroll/Cards"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(104, 150)
 layout_mode = 2
@@ -131,7 +139,7 @@ theme_override_styles/hover = SubResource("StyleBoxTexture_hover")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_pressed")
 theme_override_styles/normal = SubResource("StyleBoxTexture_card")
 
-[node name="Margin" type="MarginContainer" parent="Center/Column/Cards/InfiniteButton"]
+[node name="Margin" type="MarginContainer" parent="Center/Column/Scroll/Cards/InfiniteButton"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -144,41 +152,45 @@ theme_override_constants/margin_top = 22
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 22
 
-[node name="Content" type="VBoxContainer" parent="Center/Column/Cards/InfiniteButton/Margin"]
+[node name="Content" type="VBoxContainer" parent="Center/Column/Scroll/Cards/InfiniteButton/Margin"]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Name" type="Label" parent="Center/Column/Cards/InfiniteButton/Margin/Content"]
+[node name="Name" type="Label" parent="Center/Column/Scroll/Cards/InfiniteButton/Margin/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.18, 0.11, 0.063, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
 text = "Infinite"
 horizontal_alignment = 1
 
-[node name="EmblemCenter" type="CenterContainer" parent="Center/Column/Cards/InfiniteButton/Margin/Content"]
+[node name="EmblemCenter" type="CenterContainer" parent="Center/Column/Scroll/Cards/InfiniteButton/Margin/Content"]
 layout_mode = 2
 mouse_filter = 2
 size_flags_vertical = 3
 
-[node name="Emblem" type="TextureRect" parent="Center/Column/Cards/InfiniteButton/Margin/Content/EmblemCenter"]
+[node name="Emblem" type="TextureRect" parent="Center/Column/Scroll/Cards/InfiniteButton/Margin/Content/EmblemCenter"]
 self_modulate = Color(0.18, 0.11, 0.063, 1)
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("10_infinity")
 
-[node name="Status" type="Label" parent="Center/Column/Cards/InfiniteButton/Margin/Content"]
+[node name="Status" type="Label" parent="Center/Column/Scroll/Cards/InfiniteButton/Margin/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.384, 0.22, 0.102, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
 text = "Select"
 horizontal_alignment = 1
 
-[node name="PlaceholderRust" type="TextureRect" parent="Center/Column/Cards"]
+[node name="PvpButton" type="Button" parent="Center/Column/Scroll/Cards"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 150)
 layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("7_rust")
+theme_override_styles/focus = SubResource("StyleBoxTexture_focus")
+theme_override_styles/hover = SubResource("StyleBoxTexture_hover")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_pressed")
+theme_override_styles/normal = SubResource("StyleBoxTexture_card")
 
-[node name="Margin" type="MarginContainer" parent="Center/Column/Cards/PlaceholderRust"]
+[node name="Margin" type="MarginContainer" parent="Center/Column/Scroll/Cards/PvpButton"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -191,41 +203,45 @@ theme_override_constants/margin_top = 22
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 22
 
-[node name="Content" type="VBoxContainer" parent="Center/Column/Cards/PlaceholderRust/Margin"]
+[node name="Content" type="VBoxContainer" parent="Center/Column/Scroll/Cards/PvpButton/Margin"]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Name" type="Label" parent="Center/Column/Cards/PlaceholderRust/Margin/Content"]
+[node name="Name" type="Label" parent="Center/Column/Scroll/Cards/PvpButton/Margin/Content"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.557, 0.337, 0.27, 1)
+theme_override_colors/font_color = Color(0.18, 0.11, 0.063, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
-text = "???"
+text = "PvP"
 horizontal_alignment = 1
 
-[node name="EmblemCenter" type="CenterContainer" parent="Center/Column/Cards/PlaceholderRust/Margin/Content"]
+[node name="EmblemCenter" type="CenterContainer" parent="Center/Column/Scroll/Cards/PvpButton/Margin/Content"]
 layout_mode = 2
 mouse_filter = 2
 size_flags_vertical = 3
 
-[node name="Emblem" type="TextureRect" parent="Center/Column/Cards/PlaceholderRust/Margin/Content/EmblemCenter"]
-self_modulate = Color(0.557, 0.337, 0.27, 1)
+[node name="Emblem" type="TextureRect" parent="Center/Column/Scroll/Cards/PvpButton/Margin/Content/EmblemCenter"]
+self_modulate = Color(0.18, 0.11, 0.063, 1)
 layout_mode = 2
 mouse_filter = 2
-texture = ExtResource("11_lock")
+texture = ExtResource("14_claws")
 
-[node name="Status" type="Label" parent="Center/Column/Cards/PlaceholderRust/Margin/Content"]
+[node name="Status" type="Label" parent="Center/Column/Scroll/Cards/PvpButton/Margin/Content"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.4, 0.227, 0.188, 1)
+theme_override_colors/font_color = Color(0.384, 0.22, 0.102, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
-text = "Locked"
+text = "Select"
 horizontal_alignment = 1
 
-[node name="PlaceholderOchre" type="TextureRect" parent="Center/Column/Cards"]
+[node name="SoulmateButton" type="Button" parent="Center/Column/Scroll/Cards"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 150)
 layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("8_ochre")
+theme_override_styles/focus = SubResource("StyleBoxTexture_focus")
+theme_override_styles/hover = SubResource("StyleBoxTexture_hover")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_pressed")
+theme_override_styles/normal = SubResource("StyleBoxTexture_card")
 
-[node name="Margin" type="MarginContainer" parent="Center/Column/Cards/PlaceholderOchre"]
+[node name="Margin" type="MarginContainer" parent="Center/Column/Scroll/Cards/SoulmateButton"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -238,41 +254,45 @@ theme_override_constants/margin_top = 22
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 22
 
-[node name="Content" type="VBoxContainer" parent="Center/Column/Cards/PlaceholderOchre/Margin"]
+[node name="Content" type="VBoxContainer" parent="Center/Column/Scroll/Cards/SoulmateButton/Margin"]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Name" type="Label" parent="Center/Column/Cards/PlaceholderOchre/Margin/Content"]
+[node name="Name" type="Label" parent="Center/Column/Scroll/Cards/SoulmateButton/Margin/Content"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.576, 0.49, 0.286, 1)
+theme_override_colors/font_color = Color(0.18, 0.11, 0.063, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
-text = "???"
+text = "Soulmate"
 horizontal_alignment = 1
 
-[node name="EmblemCenter" type="CenterContainer" parent="Center/Column/Cards/PlaceholderOchre/Margin/Content"]
+[node name="EmblemCenter" type="CenterContainer" parent="Center/Column/Scroll/Cards/SoulmateButton/Margin/Content"]
 layout_mode = 2
 mouse_filter = 2
 size_flags_vertical = 3
 
-[node name="Emblem" type="TextureRect" parent="Center/Column/Cards/PlaceholderOchre/Margin/Content/EmblemCenter"]
-self_modulate = Color(0.576, 0.49, 0.286, 1)
+[node name="Emblem" type="TextureRect" parent="Center/Column/Scroll/Cards/SoulmateButton/Margin/Content/EmblemCenter"]
+self_modulate = Color(0.18, 0.11, 0.063, 1)
 layout_mode = 2
 mouse_filter = 2
-texture = ExtResource("12_diamond")
+texture = ExtResource("15_heart")
 
-[node name="Status" type="Label" parent="Center/Column/Cards/PlaceholderOchre/Margin/Content"]
+[node name="Status" type="Label" parent="Center/Column/Scroll/Cards/SoulmateButton/Margin/Content"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.4, 0.337, 0.2, 1)
+theme_override_colors/font_color = Color(0.384, 0.22, 0.102, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
-text = "Locked"
+text = "2P Co-op"
 horizontal_alignment = 1
 
-[node name="PlaceholderPlum" type="TextureRect" parent="Center/Column/Cards"]
+[node name="CardsButton" type="Button" parent="Center/Column/Scroll/Cards"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 150)
 layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("9_plum")
+theme_override_styles/focus = SubResource("StyleBoxTexture_focus")
+theme_override_styles/hover = SubResource("StyleBoxTexture_hover")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_pressed")
+theme_override_styles/normal = SubResource("StyleBoxTexture_card")
 
-[node name="Margin" type="MarginContainer" parent="Center/Column/Cards/PlaceholderPlum"]
+[node name="Margin" type="MarginContainer" parent="Center/Column/Scroll/Cards/CardsButton"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -285,33 +305,33 @@ theme_override_constants/margin_top = 22
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 22
 
-[node name="Content" type="VBoxContainer" parent="Center/Column/Cards/PlaceholderPlum/Margin"]
+[node name="Content" type="VBoxContainer" parent="Center/Column/Scroll/Cards/CardsButton/Margin"]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Name" type="Label" parent="Center/Column/Cards/PlaceholderPlum/Margin/Content"]
+[node name="Name" type="Label" parent="Center/Column/Scroll/Cards/CardsButton/Margin/Content"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.557, 0.416, 0.427, 1)
+theme_override_colors/font_color = Color(0.18, 0.11, 0.063, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
-text = "???"
+text = "Cards"
 horizontal_alignment = 1
 
-[node name="EmblemCenter" type="CenterContainer" parent="Center/Column/Cards/PlaceholderPlum/Margin/Content"]
+[node name="EmblemCenter" type="CenterContainer" parent="Center/Column/Scroll/Cards/CardsButton/Margin/Content"]
 layout_mode = 2
 mouse_filter = 2
 size_flags_vertical = 3
 
-[node name="Emblem" type="TextureRect" parent="Center/Column/Cards/PlaceholderPlum/Margin/Content/EmblemCenter"]
-self_modulate = Color(0.557, 0.416, 0.427, 1)
+[node name="Emblem" type="TextureRect" parent="Center/Column/Scroll/Cards/CardsButton/Margin/Content/EmblemCenter"]
+self_modulate = Color(0.18, 0.11, 0.063, 1)
 layout_mode = 2
 mouse_filter = 2
-texture = ExtResource("13_star")
+texture = ExtResource("16_cards")
 
-[node name="Status" type="Label" parent="Center/Column/Cards/PlaceholderPlum/Margin/Content"]
+[node name="Status" type="Label" parent="Center/Column/Scroll/Cards/CardsButton/Margin/Content"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.4, 0.298, 0.306, 1)
+theme_override_colors/font_color = Color(0.384, 0.22, 0.102, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
-text = "Locked"
+text = "Select"
 horizontal_alignment = 1
 
 [node name="BackButton" type="Button" parent="Center/Column"]

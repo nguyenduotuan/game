@@ -17,6 +17,9 @@ extends CharacterBody2D
 ## Horizontal speed of a jump started during a dash (~125 px far).
 @export var lunge_speed: float = 220.0
 @export var dash_cooldown: float = 0.8 # counted from the start of the dash
+@export var wall_climb_enabled: bool = false
+@export var wall_climb_speed: float = 72.0
+@export var wall_jump_horizontal_speed: float = 180.0
 
 const KNOCKBACK_SECONDS := 0.3
 const KNOCKBACK_FRICTION := 260.0
@@ -124,6 +127,21 @@ func _physics_process(delta: float) -> void:
 		if not is_dashing():
 			velocity.x = 0.0 # stop at the end of the dash instead of sliding on
 		return
+
+	if wall_climb_enabled and is_on_wall():
+		var wall_normal := get_wall_normal()
+		if jump_requested:
+			velocity = Vector2(wall_normal.x * wall_jump_horizontal_speed, jump_velocity)
+			_air_speed = wall_jump_horizontal_speed
+			_visual.scale.x = wall_normal.x
+			jump_requested = false
+			move_and_slide()
+			return
+		if move_direction * wall_normal.x < 0.0:
+			velocity = Vector2(0.0, -wall_climb_speed)
+			jump_requested = false
+			move_and_slide()
+			return
 
 	var ground_speed := (sprint_speed if sprint_requested else walk_speed) * speed_multiplier
 	if not is_on_floor():

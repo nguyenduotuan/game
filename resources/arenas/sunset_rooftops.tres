@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ArenaInfo" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/pvp/arena_info.gd" id="1_info"]
+[ext_resource type="PackedScene" path="res://scenes/pvp/arena_rooftops.tscn" id="2_scene"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_arena_rooftops.png" id="3_preview"]
+
+[resource]
+script = ExtResource("1_info")
+id = &"sunset_rooftops"
+display_name = "Sunset Rooftops"
+theme = "City"
+description = "Three roofs with gaps to fall through."
+scene = ExtResource("2_scene")
+preview = ExtResource("3_preview")
+accent = Color(0.98, 0.62, 0.42, 1)

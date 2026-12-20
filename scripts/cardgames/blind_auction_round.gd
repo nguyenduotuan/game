@@ -6,7 +6,8 @@ extends RefCounted
 ## (the hearts, worth 1-13) are drawn one at a time into the pool. Both players commit a bid in
 ## secret; when both have, the bids are revealed together. The higher bid takes the whole pool.
 ## A tie takes nothing: another prize joins the pool and both bid again. Bids are never reused.
-## `snapshot_for` never contains the opponent's committed bid before the reveal.
+## A bid is first selected (changeable), then confirmed by each player. `snapshot_for` never
+## contains the opponent's cards or selection, only whether they have confirmed.
 
 enum Phase { BIDDING, REVEAL, OVER }
 
@@ -24,6 +25,7 @@ var _hands: Dictionary = {}
 var _collected: Dictionary = {}
 var _scores: Dictionary = {}
 var _bids: Dictionary = {}
+var _picks: Dictionary = {}
 var _deck: Array[int] = []
 var _reveal_count: int = 0
 var _rng := RandomNumberGenerator.new()
@@ -65,6 +67,7 @@ func start(prize_order: Array[int] = []) -> bool:
 		_collected[id] = []
 		_scores[id] = 0
 	_bids.clear()
+	_picks.clear()
 	pool = [_deck.pop_back()]
 	tie_streak = 0
 	reveal = {}
@@ -89,16 +92,31 @@ func pool_value() -> int:
 	return _sum(pool)
 
 
-## Commits a bid. Returns false when it is not allowed; resolves once both seats have bid.
-func submit(id: int, card: int) -> bool:
-	if phase != Phase.BIDDING or not ids.has(id) or _bids.has(id):
+func picked(id: int) -> int:
+	return int(_picks.get(id, -1))
+
+
+## Chooses the card a seat intends to bid. It can be changed until the seat confirms.
+func select(id: int, card: int) -> bool:
+	if phase != Phase.BIDDING or not ids.has(id) or _bids.has(id) or not hand_of(id).has(card):
 		return false
-	if not hand_of(id).has(card):
+	_picks[id] = card
+	return true
+
+
+## Locks in the selected card. Resolves once both seats have confirmed.
+func confirm(id: int) -> bool:
+	if phase != Phase.BIDDING or not _picks.has(id) or _bids.has(id):
 		return false
-	_bids[id] = card
+	_bids[id] = _picks[id]
 	if _bids.size() == 2:
 		_resolve()
 	return true
+
+
+## Selects and confirms in one step (computer cats, timeouts).
+func submit(id: int, card: int) -> bool:
+	return select(id, card) and confirm(id)
 
 
 ## Leaves the reveal: the next bid starts, or the game is over.
@@ -142,12 +160,13 @@ func snapshot_for(viewer: int) -> Dictionary:
 	var hands := {}
 	var committed := {}
 	for id in ids:
-		hands[id] = hand_of(id).duplicate()
+		# Only a seat's own cards are sent to it; the opponent's hand is face down.
+		hands[id] = hand_of(id).duplicate() if id == viewer else hand_of(id).map(func(_card: int) -> int: return CardDeck.HIDDEN)
 		committed[id] = _bids.has(id)
 	return {
 		"phase": int(phase), "round": game_number, "ids": ids.duplicate(),
 		"hands": hands, "collected": _collected.duplicate(true), "scores": _scores.duplicate(),
-		"committed": committed, "my_bid": int(_bids.get(viewer, -1)), "pool": pool.duplicate(),
+		"committed": committed, "my_bid": picked(viewer), "pool": pool.duplicate(),
 		"pool_value": pool_value(), "ties": tie_streak, "left": _deck.size(),
 		"reveal": reveal.duplicate(true), "winners": winners() if phase == Phase.OVER else [],
 	}
@@ -168,6 +187,7 @@ func _resolve() -> void:
 	_hands[first].erase(bid_first)
 	_hands[second].erase(bid_second)
 	_bids.clear()
+	_picks.clear()
 	if int(reveal["winner"]) == 0:
 		tie_streak += 1
 		if not _deck.is_empty():

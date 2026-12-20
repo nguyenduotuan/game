@@ -1,0 +1,87 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://scripts/pvp/pvp_arena.gd" id="1_vesyn"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_arena_forest.png" id="2_ahclu"]
+[ext_resource type="TileSet" path="res://resources/forest_cave_tileset.tres" id="3_7hf2o"]
+[ext_resource type="Texture2D" path="res://assets/sprites/leaf.png" id="4_pswdm"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_e3hsa"]
+size = Vector2(64, 6)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ekjjh"]
+size = Vector2(64, 6)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_245ot"]
+size = Vector2(192, 6)
+
+[sub_resource type="Gradient" id="Gradient_1jjx7"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.9)
+
+[node name="Arena" type="Node2D" unique_id=611022331]
+script = ExtResource("1_vesyn")
+
+[node name="Backdrop" type="Sprite2D" parent="." unique_id=603763597]
+modulate = Color(0.6, 0.6, 0.6, 1)
+texture = ExtResource("2_ahclu")
+centered = false
+
+[node name="Mood" type="CanvasModulate" parent="." unique_id=612423626]
+color = Color(0.82, 0.94, 0.86, 1)
+
+[node name="Ground" type="TileMapLayer" parent="." unique_id=1618388508]
+tile_map_data = PackedByteArray("AAAVAA4AAAAGAAEAAAAVAA0AAAACAAEAAAAVAAwAAAADAAEAAAAUAA4AAAAEAAAAAAAUAA0AAAAAAAEAAAAUAAwAAAABAAEAAAATAA4AAAAEAAAAAAATAA0AAAAAAAAAAAATAAwAAAABAAEAAAASAA4AAAAEAAEAAAASAA0AAAAAAAEAAAASAAwAAAABAAEAAAARAA4AAAAEAAAAAAARAA0AAAAAAAAAAAARAAwAAAABAAEAAAAQAA4AAAAEAAAAAAAQAA0AAAAAAAEAAAAQAAwAAAABAAAAAAAPAA4AAAAEAAAAAAAPAA0AAAAAAAAAAAAPAAwAAAABAAAAAAAOAA4AAAAEAAAAAAAOAA0AAAAAAAEAAAAOAAwAAAABAAEAAAANAA4AAAAEAAAAAAANAA0AAAAAAAAAAAANAAwAAAABAAEAAAAMAA4AAAAEAAAAAAAMAA0AAAAAAAEAAAAMAAwAAAABAAEAAAALAA4AAAAEAAAAAAALAA0AAAAAAAAAAAALAAwAAAABAAAAAAAKAA4AAAAEAAEAAAAKAA0AAAAAAAAAAAAKAAwAAAABAAAAAAAJAA4AAAAEAAAAAAAJAA0AAAAAAAEAAAAJAAwAAAABAAAAAAAIAA4AAAAMAAEAAAAIAA0AAAAIAAAAAAAIAAwAAAAJAAAAAAA=")
+tile_set = ExtResource("3_7hf2o")
+
+[node name="PlatformArt" type="TileMapLayer" parent="." unique_id=1360243339]
+tile_map_data = PackedByteArray("AAAUAAgAAAAHAAAAAAATAAgAAAAFAAAAAAASAAgAAAAFAAAAAAARAAgAAAAFAAEAAAAQAAgAAAAFAAEAAAAPAAgAAAAFAAAAAAAOAAgAAAAFAAEAAAANAAgAAAAFAAAAAAAMAAgAAAAFAAEAAAALAAgAAAAFAAAAAAAKAAgAAAAFAAAAAAAJAAgAAAANAAAAAAAbAAoAAAAHAAAAAAAaAAoAAAAFAAAAAAAZAAoAAAAFAAAAAAAYAAoAAAANAAAAAAAFAAoAAAAHAAEAAAAEAAoAAAAFAAEAAAADAAoAAAAFAAAAAAACAAoAAAANAAEAAAA=")
+tile_set = ExtResource("3_7hf2o")
+collision_enabled = false
+
+[node name="Platforms" type="StaticBody2D" parent="." unique_id=1366080963]
+
+[node name="Platform1" type="CollisionShape2D" parent="Platforms" unique_id=543113467]
+position = Vector2(64, 163)
+shape = SubResource("RectangleShape2D_e3hsa")
+one_way_collision = true
+
+[node name="Platform2" type="CollisionShape2D" parent="Platforms" unique_id=1551344618]
+position = Vector2(416, 163)
+shape = SubResource("RectangleShape2D_ekjjh")
+one_way_collision = true
+
+[node name="Platform3" type="CollisionShape2D" parent="Platforms" unique_id=973105013]
+position = Vector2(240, 131)
+shape = SubResource("RectangleShape2D_245ot")
+one_way_collision = true
+
+[node name="Spawns" type="Node2D" parent="." unique_id=443891086]
+
+[node name="Spawn1" type="Marker2D" parent="Spawns" unique_id=478947246]
+position = Vector2(184, 128)
+
+[node name="Spawn2" type="Marker2D" parent="Spawns" unique_id=2130335724]
+position = Vector2(296, 128)
+
+[node name="Spawn3" type="Marker2D" parent="Spawns" unique_id=62867932]
+position = Vector2(56, 160)
+
+[node name="Spawn4" type="Marker2D" parent="Spawns" unique_id=1030482508]
+position = Vector2(424, 160)
+
+[node name="Ambient" type="CPUParticles2D" parent="." unique_id=889225814]
+z_index = 15
+position = Vector2(240, 0)
+amount = 24
+texture = ExtResource("4_pswdm")
+lifetime = 14.0
+preprocess = 14.0
+emission_shape = 3
+emission_rect_extents = Vector2(250, 4)
+direction = Vector2(0.4, 1)
+spread = 20.0
+gravity = Vector2(3, 5)
+initial_velocity_min = 6.0
+initial_velocity_max = 14.0
+angular_velocity_min = -70.0
+angular_velocity_max = 70.0
+color_ramp = SubResource("Gradient_1jjx7")

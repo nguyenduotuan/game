@@ -9,7 +9,7 @@ Cat Game is a 2D pixel-art multiplayer game centered on playable cats with disti
 
 Players enter a shared side-scrolling hub, choose a cat class, and host or join game sessions. The project will grow through the addition of separate game modes over time.
 
-The initial goal is not to build a large RPG or open world. It is to create a polished, small and enjoyable multiplayer foundation that can be expanded without replacing its core systems.
+The initial goal is not to build a large open world or a full-scale RPG. Infinite uses a focused endless-wave loop with persistent cat equipment and loot.
 
 ### High-level identity
 
@@ -22,8 +22,8 @@ The initial goal is not to build a large RPG or open world. It is to create a po
 | Platforms | PC and mobile |
 | Multiplayer | Host-based, up to 8 players |
 | Main social space | Shared side-scrolling hub |
-| Main progression feature | Cat classes and their abilities |
-| First game mode | TBD |
+| Main progression feature | Cat classes, abilities and persistent equipment |
+| Initial co-op mode | Soulmate (two-player LAN co-op) |
 
 ## 2. Design pillars
 
@@ -131,7 +131,7 @@ Initial movement is classic 2D platformer movement:
 - Collide with the environment.
 - Sprint (hold) and a short dash with a cooldown. Jumps keep their take-off speed: walking is short, sprinting goes further, and jumping during a dash lunges furthest.
 
-Advanced traversal such as climbing, swimming and wall jumping is deferred until justified by a game mode.
+Wall climbing and wall jumping are enabled specifically in Soulmate; they remain opt-in on the shared cat controller. Swimming remains deferred.
 
 ### 6.2 Combat
 
@@ -198,21 +198,33 @@ The initial queue is host-managed: players join a hosted session, prepare, and t
 
 ## 9. Game modes
 
-The game will contain multiple modes eventually, but the first mode has not yet been selected.
+Each mode is self-contained and reuses shared player, class, input and session systems where appropriate.
 
-Each mode should be self-contained and use shared player, class, input and session systems where appropriate.
+### 9.1 Soulmate
 
-A future game mode specification should define:
-- Core objective and rules.
-- Number of players and team structure.
-- Map and duration.
-- Win/loss or completion conditions.
-- Class and ability restrictions, if any.
-- Scoring and rewards, if any.
-- Camera behavior.
-- Required UI and audio feedback.
+Soulmate is a two-player cooperative platform mode played through the existing LAN party flow. Both cats traverse three handcrafted-layout stages with gaps, lava, spikes, climbable walls, raised platforms and hostile turrets that fire avoidable shots. Cats can stand on one another and climb or wall-jump to reach routes.
 
-Do not invent these rules before selecting the first mode.
+Each stage ends at a shared heart. Each player must approach and interact with it; the host checks both players are still at the heart before advancing. The host owns hazard damage, turret shots, enemy health, respawns and stage completion. Finishing the third stage shows a shared results screen with elapsed time, knockouts and enemies defeated. Soulmate requires exactly two party members and has no solo option.
+
+### 9.2 Infinite forest waves
+
+Infinite keeps the existing handcrafted forest and adds an endless sequence of combat levels. It supports solo play and the existing hosted party sizes; every player in a party fights the same spirits and fifth-level bosses. The host owns wave progression, enemy health and attacks, and validates multiplayer loot pickups.
+
+Spirits emerge near the forest edges, pursue cats and use readable, minimal animations with varied silhouettes and colors. Each cleared wave starts the next with more and stronger spirits. Every fifth wave adds a stronger boss. The HUD announces each wave and tracks spirits defeated out of the wave total. Solo and party runs end with the shared results screen (every player's cat with name and numbers underneath, laid out for one to eight players): a solo run ends when the cat falls; in a party fallen cats stay down and the run ends when every cat is down. Persistent profile loot is retained.
+
+Enemies can drop equipment, but drops are not guaranteed. Common gear is more likely than rare gear; bosses have a higher overall drop chance and a better rarity distribution. Wildlife can drop species-specific food, which restores health and hunger when used from the inventory.
+
+The local profile stores a 24-slot stackable inventory, equipped gear and gear levels between runs. Equipment has five slots: helmet, body armor, amulet, claws and gadget. Rarity and gear level affect stats; duplicate gear upgrades its level. Equipment can improve damage, defense, health, regeneration, movement or lifesteal. Inventory and equipment presentation remain local, while the host computes shared combat outcomes.
+
+### 9.3 Card games
+
+The fourth entry of the mode menu, **Cards**, opens a second menu that looks exactly like the first, with one scroll per card game. They are meant to feel unlike the side-scrolling modes: each game is a single table on screen, in front of the forest, on an old wooden table with knots, scratches, rings and chips. Blackjack and Texas Hold'em Poker are playable; the other card games are added one at a time.
+
+**Blackjack** has a dealer cat (green eyeshade, vest and bow tie) who faces every player from across the table. Up to eight cats sit along the near edge, each with its own hand, total and result; play alone or host and join a LAN party like other modes. Everybody chooses Hit or Stand at the same time; after 30 seconds the slowest players stand. The dealer then reveals the hole card and draws to 17, and each seat wins, loses, pushes or scores a blackjack. The next round is dealt a few seconds later (the host or solo player can deal early). Results are a running win/lose/push tally; there is no betting.
+
+**Poker** is fixed-limit Texas Hold'em for a LAN party of two to eight players, using the same dealer cat and table view. Each player starts with 500 session chips; 5/10 blinds rotate with the dealer button. Players act in turn with check, call, fixed-limit bet/raise or fold, with 30 seconds per action. The host deals private hole cards and shared flop, turn and river cards, ranks each live player's best five-card hand, and awards the pot (ties split it). Chips reset to 500 when a player cannot cover the big blind; chips are not saved to the profile. Poker has no solo opponents.
+
+The cards are rustic pixel art: worn parchment with ink-coloured suits, cat faces on the jacks, queens and kings, and a paw print on the green back.
 
 ## 10. Art and audio direction
 
@@ -267,7 +279,9 @@ Both platforms are intended to be supported from the first prototype. Test actua
 - Host-authoritative multiplayer for up to 8 players.
 - LAN discovery and manual IP connection.
 - Basic session readiness and host-start flow.
-- One small first game mode, to be selected.
+- Soulmate, a two-player co-op mode with three stages and a shared completion objective.
+- Infinite forest waves, including a boss every fifth level, persistent equipment and food loot.
+- Card games, starting with solo and party Blackjack played at a table with a dealer cat.
 - PC keyboard/mouse and mobile virtual controls.
 - Basic save/load and lightweight automated tests.
 
@@ -275,15 +289,15 @@ Both platforms are intended to be supported from the first prototype. Test actua
 
 - Large open world.
 - Procedural terrain and structures.
-- Survival, hunger and food.
+- Full survival and hunger simulation.
 - Hunting and ecosystem simulation.
-- Crafting and large inventory systems.
+- Crafting and large inventory systems beyond Infinite's compact 24-slot inventory.
 - Story campaign.
 - Global matchmaking.
 - Dedicated servers and relay infrastructure.
 - Online accounts and cloud saves.
 - Extensive skill trees.
-- Many game modes before the first mode is validated.
+- Many game modes before the current modes are validated.
 
 ## 13. Success criteria for the first playable milestone
 
@@ -302,7 +316,6 @@ The first meaningful prototype should demonstrate that:
 
 ## 14. Open design questions
 
-- What is the first game mode?
 - What are the initial cat classes and their gameplay identities?
 - What stats should classes have?
 - What are the first active and passive abilities?

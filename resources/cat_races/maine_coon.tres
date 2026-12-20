@@ -71,6 +71,7 @@ color = Color(0.78, 0.6, 0.42, 1)
 
 [resource]
 script = ExtResource("1_race")
+unlock_level = 3
 id = &"maine_coon"
 display_name = "Maine Coon"
 archetype = "Tank"

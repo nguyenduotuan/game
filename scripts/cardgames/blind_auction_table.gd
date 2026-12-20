@@ -6,6 +6,7 @@ extends Control
 ## a bid card emits `bid_chosen`; the flip of the bids is a tween with no rules or network in it.
 
 signal bid_chosen(card: int)
+signal bid_confirmed
 
 const CARD := Vector2(CardArt.CARD_SIZE)
 const MINI := 0.4
@@ -27,6 +28,7 @@ var _last_pool_size: int = 0
 var _last_round: int = 0
 var _pool_label: Label
 var _end_label: Label
+var _confirm_button: Button
 var _score_labels: Dictionary = {}
 var _layers: Dictionary = {}
 
@@ -41,6 +43,12 @@ func _ready() -> void:
 	_pool_label = _label(Vector2(120, 100), 240, HORIZONTAL_ALIGNMENT_CENTER)
 	_end_label = _label(Vector2(90, 176), 300, HORIZONTAL_ALIGNMENT_CENTER)
 	_end_label.add_theme_color_override(&"font_color", Color(0.96, 0.7, 0.3))
+	_confirm_button = Button.new()
+	_confirm_button.text = "Confirm bid"
+	_confirm_button.position = Vector2(190, 194)
+	_confirm_button.size = Vector2(100, 22)
+	_confirm_button.pressed.connect(bid_confirmed.emit)
+	add_child(_confirm_button)
 	_score_labels[0] = _label(Vector2(6, 80), 150, HORIZONTAL_ALIGNMENT_LEFT)
 	_score_labels[1] = _label(Vector2(6, 192), 150, HORIZONTAL_ALIGNMENT_LEFT)
 
@@ -62,6 +70,10 @@ func show_snapshot(snapshot: Dictionary) -> void:
 		_last_reveal = 0
 		new_reveal = false
 	_draw_hands(snapshot, me, opponent, bidding)
+	var mine_open := bidding and me == local_id and not bool(snapshot["committed"].get(me, false))
+	_confirm_button.visible = bidding and me == local_id
+	_confirm_button.disabled = not mine_open or int(snapshot["my_bid"]) < 0
+	_confirm_button.text = "Confirm bid" if mine_open else "Locked in"
 	_draw_scores(snapshot, me, opponent)
 	_draw_pool(snapshot, reveal, bidding)
 	_draw_bids(snapshot, reveal, me, opponent, bidding, new_reveal)
@@ -89,15 +101,17 @@ func _draw_hands(snapshot: Dictionary, me: int, opponent: int, bidding: bool) ->
 		button.texture_normal = CardArt.texture_for(int(my_hand[i]))
 		button.custom_minimum_size = CARD
 		button.size = CARD
-		button.position = Vector2(240.0 - my_hand.size() * 17.0 + i * 34.0, HAND_TOP)
+		var chosen := int(my_hand[i]) == int(snapshot["my_bid"]) and bidding
+		button.position = Vector2(240.0 - my_hand.size() * 17.0 + i * 34.0, HAND_TOP - (8.0 if chosen else 0.0))
 		button.modulate = Color.WHITE if can_bid else DIMMED
 		button.disabled = not can_bid
 		button.tooltip_text = "Bid %d" % BlindAuctionRound.value_of(int(my_hand[i]))
 		button.pressed.connect(bid_chosen.emit.bind(int(my_hand[i])))
 		mine.add_child(button)
-		var value := _label(Vector2(0, 0), 32, HORIZONTAL_ALIGNMENT_CENTER, button)
-		value.position = Vector2(0, -12)
-		value.text = str(BlindAuctionRound.value_of(int(my_hand[i])))
+		if int(my_hand[i]) != CardDeck.HIDDEN:
+			var value := _label(Vector2(0, 0), 32, HORIZONTAL_ALIGNMENT_CENTER, button)
+			value.position = Vector2(0, -12)
+			value.text = str(BlindAuctionRound.value_of(int(my_hand[i])))
 
 
 func _draw_scores(snapshot: Dictionary, me: int, opponent: int) -> void:
@@ -156,8 +170,6 @@ func _draw_bids(snapshot: Dictionary, reveal: Dictionary, me: int, opponent: int
 				card_value = int(snapshot["my_bid"])
 			if card_value == CardDeck.HIDDEN and not bool(snapshot["committed"].get(id, false)):
 				continue
-			if id == me and card_value == CardDeck.HIDDEN:
-				card_value = CardDeck.HIDDEN
 		else:
 			card_value = int(reveal.get("bids", {}).get(id, CardDeck.HIDDEN))
 			shown = true

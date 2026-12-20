@@ -19,6 +19,7 @@ const XP_PER_LEVEL_STEP := 50
 const JUMP_FACTOR_SECONDS := 0.4
 
 @export var controller: CatController
+@export var equipment: CatEquipment
 @export var max_health: float = 100.0
 @export var max_hunger: float = 100.0
 ## Minutes from full to empty hunger while standing still.
@@ -57,7 +58,11 @@ func is_dead() -> bool:
 
 
 func xp_needed() -> int:
-	return XP_FIRST_LEVEL + XP_PER_LEVEL_STEP * (level - 1)
+	return xp_needed_for(level)
+
+
+static func xp_needed_for(at_level: int) -> int:
+	return XP_FIRST_LEVEL + XP_PER_LEVEL_STEP * (at_level - 1)
 
 
 ## Hunger lost per second at `activity` (0 = standing still, 1 = running and jumping).
@@ -72,8 +77,9 @@ func tick(delta: float, activity: float) -> void:
 	if _dead:
 		return
 	_seconds_since_damage += delta
-	if regen_per_second > 0.0 and _seconds_since_damage >= regen_delay and health < max_health:
-		heal(regen_per_second * delta)
+	var regen := regen_per_second + (equipment.regen_bonus() if equipment != null else 0.0)
+	if regen > 0.0 and _seconds_since_damage >= regen_delay and health < max_health:
+		heal(regen * delta)
 	if not hunger_enabled:
 		return
 	var previous_hunger := hunger
@@ -112,6 +118,12 @@ func heal(amount: float) -> void:
 	health_changed.emit(health, max_health)
 
 
+## Shows the health the host decided (multiplayer clients). Never emits `died`: the host owns that.
+func mirror_health(value: float) -> void:
+	health = clampf(value, 0.0, max_health)
+	health_changed.emit(health, max_health)
+
+
 ## Brings a dead cat back with full health (a respawn). Experience and level are kept.
 func revive() -> void:
 	_dead = false
@@ -130,6 +142,13 @@ func add_xp(amount: int) -> void:
 	while xp >= xp_needed():
 		xp -= xp_needed()
 		level += 1
+	xp_changed.emit(xp, xp_needed(), level)
+
+
+## Sets level and experience from saved progress (a profile). Clamped so a damaged save cannot break the bar.
+func restore_progress(saved_level: int, saved_xp: int) -> void:
+	level = maxi(1, saved_level)
+	xp = clampi(saved_xp, 0, xp_needed() - 1)
 	xp_changed.emit(xp, xp_needed(), level)
 
 

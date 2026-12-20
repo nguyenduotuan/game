@@ -93,6 +93,30 @@ func use_slot(slot: CatAbility.Slot) -> bool:
 	return true
 
 
+## Shows the ability another player used (multiplayer): effects only. Damage comes from the
+## player who cast it; a guard is applied so the host computes damage with it.
+func present_remote(slot: CatAbility.Slot) -> void:
+	var ability := race_state.race.ability_for(slot) if race_state.race != null else null
+	if ability == null:
+		return
+	match ability.kind:
+		CatAbility.Kind.PROJECTILE:
+			var projectile := AbilityProjectile.new()
+			var shot_speed := ability.speed * (1.0 + race_state.projectile_speed_bonus())
+			projectile.setup(null, controller, Vector2(_facing() * shot_speed, 0.0), ability.duration, 0.0, ability.color)
+			_effects_parent().add_child(projectile)
+			projectile.global_position = _center() + Vector2(_facing() * 10.0, -2.0)
+		CatAbility.Kind.GUARD:
+			hurtbox.guard(ability.duration, ability.guard_reduction)
+			CombatFx.burst(_effects_parent(), _center(), ability.color, 8, Vector2.UP, -40.0)
+		CatAbility.Kind.SLAM:
+			CombatFx.spark(_effects_parent(), _center(), true)
+			CombatFx.burst(_effects_parent(), controller.global_position, ability.color, 14, Vector2.RIGHT, 80.0)
+			CombatFx.burst(_effects_parent(), controller.global_position, ability.color, 14, Vector2.LEFT, 80.0)
+		CatAbility.Kind.RECOVERY:
+			CombatFx.burst(_effects_parent(), controller.global_position, ability.color, 8, Vector2.DOWN, 120.0)
+
+
 func _facing() -> float:
 	var facing := signf(visual.scale.x)
 	return facing if facing != 0.0 else 1.0

@@ -1,0 +1,84 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://scripts/pvp/pvp_arena.gd" id="1_mhifp"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_arena_snow.png" id="2_ge6cy"]
+[ext_resource type="TileSet" path="res://resources/snow_tileset.tres" id="3_qelny"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_q278d"]
+size = Vector2(96, 6)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vd0pq"]
+size = Vector2(64, 6)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gdjn0"]
+size = Vector2(64, 6)
+
+[sub_resource type="Gradient" id="Gradient_bgobd"]
+colors = PackedColorArray(1, 1, 1, 0.95, 0.9, 0.95, 1, 0.8)
+
+[node name="Arena" type="Node2D" unique_id=1442315930]
+script = ExtResource("1_mhifp")
+
+[node name="Backdrop" type="Sprite2D" parent="." unique_id=719747745]
+modulate = Color(0.6, 0.6, 0.6, 1)
+texture = ExtResource("2_ge6cy")
+centered = false
+
+[node name="Mood" type="CanvasModulate" parent="." unique_id=847626505]
+color = Color(0.94, 0.97, 1, 1)
+
+[node name="Ground" type="TileMapLayer" parent="." unique_id=455748124]
+tile_map_data = PackedByteArray("AAAaAA4AAAAGAAEAAAAaAA0AAAACAAAAAAAaAAwAAAADAAEAAAAZAA4AAAAEAAEAAAAZAA0AAAAAAAAAAAAZAAwAAAABAAEAAAAYAA4AAAAEAAEAAAAYAA0AAAAAAAEAAAAYAAwAAAABAAAAAAAXAA4AAAAEAAAAAAAXAA0AAAAAAAAAAAAXAAwAAAABAAEAAAAWAA4AAAAEAAEAAAAWAA0AAAAAAAAAAAAWAAwAAAABAAAAAAAVAA4AAAAEAAAAAAAVAA0AAAAAAAAAAAAVAAwAAAABAAEAAAAUAA4AAAAEAAEAAAAUAA0AAAAAAAAAAAAUAAwAAAABAAAAAAATAA4AAAAEAAEAAAATAA0AAAAAAAAAAAATAAwAAAABAAAAAAASAA4AAAAMAAAAAAASAA0AAAAIAAEAAAASAAwAAAAJAAEAAAALAA4AAAAGAAAAAAALAA0AAAACAAAAAAALAAwAAAADAAAAAAAKAA4AAAAEAAAAAAAKAA0AAAAAAAAAAAAKAAwAAAABAAEAAAAJAA4AAAAEAAEAAAAJAA0AAAAAAAEAAAAJAAwAAAABAAAAAAAIAA4AAAAEAAAAAAAIAA0AAAAAAAEAAAAIAAwAAAABAAEAAAAHAA4AAAAEAAAAAAAHAA0AAAAAAAEAAAAHAAwAAAABAAEAAAAGAA4AAAAEAAAAAAAGAA0AAAAAAAAAAAAGAAwAAAABAAEAAAAFAA4AAAAEAAEAAAAFAA0AAAAAAAEAAAAFAAwAAAABAAEAAAAEAA4AAAAEAAAAAAAEAA0AAAAAAAAAAAAEAAwAAAABAAEAAAADAA4AAAAMAAEAAAADAA0AAAAIAAAAAAADAAwAAAAJAAEAAAA=")
+tile_set = ExtResource("3_qelny")
+
+[node name="PlatformArt" type="TileMapLayer" parent="." unique_id=339568308]
+tile_map_data = PackedByteArray("AAAWAAgAAAAHAAAAAAAVAAgAAAAFAAEAAAAUAAgAAAAFAAAAAAATAAgAAAANAAAAAAAKAAgAAAAHAAAAAAAJAAgAAAAFAAAAAAAIAAgAAAAFAAAAAAAHAAgAAAANAAEAAAARAAoAAAAHAAAAAAAQAAoAAAAFAAEAAAAPAAoAAAAFAAAAAAAOAAoAAAAFAAEAAAANAAoAAAAFAAAAAAAMAAoAAAANAAAAAAA=")
+tile_set = ExtResource("3_qelny")
+collision_enabled = false
+
+[node name="Platforms" type="StaticBody2D" parent="." unique_id=1014341108]
+
+[node name="Platform1" type="CollisionShape2D" parent="Platforms" unique_id=1591245388]
+position = Vector2(240, 163)
+shape = SubResource("RectangleShape2D_q278d")
+one_way_collision = true
+
+[node name="Platform2" type="CollisionShape2D" parent="Platforms" unique_id=2035926544]
+position = Vector2(144, 131)
+shape = SubResource("RectangleShape2D_vd0pq")
+one_way_collision = true
+
+[node name="Platform3" type="CollisionShape2D" parent="Platforms" unique_id=1688633483]
+position = Vector2(336, 131)
+shape = SubResource("RectangleShape2D_gdjn0")
+one_way_collision = true
+
+[node name="Spawns" type="Node2D" parent="." unique_id=1406635838]
+
+[node name="Spawn1" type="Marker2D" parent="Spawns" unique_id=304353547]
+position = Vector2(88, 192)
+
+[node name="Spawn2" type="Marker2D" parent="Spawns" unique_id=1470548424]
+position = Vector2(392, 192)
+
+[node name="Spawn3" type="Marker2D" parent="Spawns" unique_id=940811494]
+position = Vector2(136, 128)
+
+[node name="Spawn4" type="Marker2D" parent="Spawns" unique_id=1819053432]
+position = Vector2(344, 128)
+
+[node name="Ambient" type="CPUParticles2D" parent="." unique_id=44256795]
+z_index = 15
+position = Vector2(240, 0)
+amount = 140
+lifetime = 9.0
+preprocess = 9.0
+emission_shape = 3
+emission_rect_extents = Vector2(250, 4)
+direction = Vector2(0.15, 1)
+spread = 12.0
+gravity = Vector2(2, 4)
+initial_velocity_min = 14.0
+initial_velocity_max = 30.0
+scale_amount_max = 2.0
+color_ramp = SubResource("Gradient_bgobd")

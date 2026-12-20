@@ -72,6 +72,7 @@ color = Color(1, 0.8, 0.35, 1)
 
 [resource]
 script = ExtResource("1_race")
+unlock_level = 8
 id = &"bengal"
 display_name = "Bengal"
 archetype = "Skirmisher"

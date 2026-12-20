@@ -34,6 +34,11 @@ func wants_to_shake() -> bool:
 	return not in_water and wetness >= SHAKE_THRESHOLD
 
 
+## Status ids for the overhead EntityBar.
+func statuses() -> Array[StringName]:
+	return [&"wet"] if wetness > 0.05 else []
+
+
 func start_spray() -> void:
 	_spray.restart()
 

@@ -35,6 +35,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var step := velocity * delta
 	var query := PhysicsRayQueryParameters2D.create(global_position, global_position + step, WORLD_MASK)
+	query.hit_from_inside = true
 	if not get_world_2d().direct_space_state.intersect_ray(query).is_empty():
 		_fizzle()
 		return

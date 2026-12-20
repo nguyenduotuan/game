@@ -2,7 +2,7 @@ class_name Wildlife
 extends Node2D
 ## Populates a level with ambient animals: fish in the pond, mice that live at
 ## the burrow mounds placed under `Holes`, and birds that cross the screen now
-## and then. Spawning only; each animal owns its own behaviour.
+## and then. Each animal owns its own behaviour; Infinite handles their food drops.
 
 const MOUSE_SCENE: PackedScene = preload("res://scenes/wildlife/mouse.tscn")
 const FISH_SCENE: PackedScene = preload("res://scenes/wildlife/fish.tscn")

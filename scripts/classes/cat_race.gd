@@ -15,6 +15,8 @@ extends Resource
 @export var sheet: Texture2D
 ## Accent colour used in menus and effects.
 @export var accent: Color = Color(0.96, 0.64, 0.35)
+## Player level that offers this race as a reward (LevelRewards); 1 = always unlocked.
+@export var unlock_level: int = 1
 
 
 ## The ability in `slot`, or null when the race has none.
