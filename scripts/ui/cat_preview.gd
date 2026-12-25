@@ -10,5 +10,6 @@ extends SubViewportContainer
 
 func _ready() -> void:
 	_cat.get_node("LocalInput").queue_free()
+	_cat.get_node("Hurtbox").queue_free() # the preview must not be a target in the real world
 	# The animator's own rest logic makes the cat sit or lie down shortly after it lands.
 	(_cat.get_node("Visual/Animator") as CatAnimator).rest_delay = 0.6

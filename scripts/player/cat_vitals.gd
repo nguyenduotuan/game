@@ -5,7 +5,8 @@ extends Node
 ## It only holds numbers and rules and emits signals; it has no UI and does not
 ## touch movement. Hunger drains with activity (read from the CatController, or
 ## fed to tick() directly in tests). With no hunger left the cat slowly loses
-## health. Dying only emits `died`: what happens next belongs to the game mode.
+## health. Hits arrive through take_damage() (the amount is already final: see
+## DamageRules). Dying only emits `died`: what happens next belongs to the game mode.
 
 signal health_changed(current: float, maximum: float)
 signal hunger_changed(current: float, maximum: float)
@@ -26,6 +27,11 @@ const JUMP_FACTOR_SECONDS := 0.4
 @export var minutes_to_starve_active: float = 3.0
 ## Health lost per second while hunger is empty (100 health lasts ~17 minutes).
 @export var starvation_damage_per_second: float = 0.1
+## Game modes without survival (PvP) turn hunger off.
+@export var hunger_enabled: bool = true
+## Passive regeneration, set from the race: health per second after `regen_delay` seconds unhurt.
+var regen_per_second: float = 0.0
+var regen_delay: float = 4.0
 
 var health: float
 var hunger: float
@@ -34,6 +40,7 @@ var level: int = 1
 
 var _jump_factor: float = 0.0
 var _dead: bool = false
+var _seconds_since_damage: float = 0.0
 
 
 func _ready() -> void:
@@ -64,6 +71,11 @@ func hunger_drain_per_second(activity: float) -> float:
 func tick(delta: float, activity: float) -> void:
 	if _dead:
 		return
+	_seconds_since_damage += delta
+	if regen_per_second > 0.0 and _seconds_since_damage >= regen_delay and health < max_health:
+		heal(regen_per_second * delta)
+	if not hunger_enabled:
+		return
 	var previous_hunger := hunger
 	var drain := hunger_drain_per_second(activity)
 	hunger = maxf(0.0, hunger - drain * delta)
@@ -77,6 +89,35 @@ func tick(delta: float, activity: float) -> void:
 		if health <= 0.0:
 			_dead = true
 			died.emit()
+
+
+## Takes `amount` health. Returns true when this killed the cat (`died` is emitted once).
+func take_damage(amount: float) -> bool:
+	if _dead or amount <= 0.0:
+		return false
+	_seconds_since_damage = 0.0
+	health = maxf(0.0, health - amount)
+	health_changed.emit(health, max_health)
+	if health <= 0.0:
+		_dead = true
+		died.emit()
+		return true
+	return false
+
+
+func heal(amount: float) -> void:
+	if _dead or amount <= 0.0:
+		return
+	health = minf(max_health, health + amount)
+	health_changed.emit(health, max_health)
+
+
+## Brings a dead cat back with full health (a respawn). Experience and level are kept.
+func revive() -> void:
+	_dead = false
+	_seconds_since_damage = 0.0
+	health = max_health
+	health_changed.emit(health, max_health)
 
 
 func restore_hunger(amount: float) -> void:

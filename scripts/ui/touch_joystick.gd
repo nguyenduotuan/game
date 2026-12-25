@@ -1,13 +1,18 @@
 class_name TouchJoystick
 extends Control
-## On-screen joystick that presses the move_left / move_right Input Map actions.
+## On-screen joystick that presses the move_left / move_right Input Map actions, and
+## aim_up / aim_down when pushed far up or down (the direction of Smash-style abilities).
 ##
 ## Gameplay never reads this node; it only sees the actions, exactly as if a
 ## keyboard was used (TD-026, TD-028).
 
 @export var left_action: StringName = &"move_left"
 @export var right_action: StringName = &"move_right"
+@export var up_action: StringName = &"aim_up"
+@export var down_action: StringName = &"aim_down"
 @export_range(0.0, 1.0) var dead_zone: float = 0.25
+## How far the stick must be pushed vertically to aim up or down.
+@export_range(0.0, 1.0) var aim_threshold: float = 0.55
 
 var _finger: int = -1
 var _knob_offset: Vector2 = Vector2.ZERO
@@ -52,7 +57,17 @@ func _update_knob(screen_position: Vector2) -> void:
 	else:
 		Input.action_release(left_action)
 		Input.action_press(right_action, horizontal)
+	var vertical := _knob_offset.y / _radius
+	_set_action(up_action, vertical < -aim_threshold)
+	_set_action(down_action, vertical > aim_threshold)
 	queue_redraw()
+
+
+func _set_action(action: StringName, pressed: bool) -> void:
+	if pressed:
+		Input.action_press(action)
+	else:
+		Input.action_release(action)
 
 
 func _release() -> void:
@@ -60,4 +75,6 @@ func _release() -> void:
 	_knob_offset = Vector2.ZERO
 	Input.action_release(left_action)
 	Input.action_release(right_action)
+	Input.action_release(up_action)
+	Input.action_release(down_action)
 	queue_redraw()

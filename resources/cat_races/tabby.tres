@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="CatRace" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/classes/cat_race.gd" id="1_race"]
+[ext_resource type="Script" path="res://scripts/classes/cat_stats.gd" id="2_stats"]
+[ext_resource type="Script" path="res://scripts/classes/cat_passive.gd" id="3_passive"]
+[ext_resource type="Script" path="res://scripts/abilities/cat_ability.gd" id="4_ability"]
+[ext_resource type="Texture2D" path="res://assets/sprites/cat_sheet.png" id="5_sheet"]
+
+[sub_resource type="Resource" id="Stats"]
+script = ExtResource("2_stats")
+strength = 5
+dexterity = 5
+defense = 5
+speed = 5
+
+[sub_resource type="Resource" id="Passive"]
+script = ExtResource("3_passive")
+display_name = "Second Wind"
+description = "Heals 2 HP/s after 4s unhurt"
+regen_per_second = 2.0
+regen_delay = 4.0
+
+[sub_resource type="Resource" id="Neutral"]
+script = ExtResource("4_ability")
+id = &"tabby_fur_ball"
+display_name = "Fur Ball"
+description = "Spits a fur ball forward"
+slot = 0
+kind = 0
+cooldown = 4.0
+damage = 12.0
+speed = 190.0
+duration = 0.9
+color = Color(1, 0.78, 0.5, 1)
+
+[sub_resource type="Resource" id="Side"]
+script = ExtResource("4_ability")
+id = &"tabby_pounce"
+display_name = "Pounce"
+description = "Leaps forward, clawing foes"
+slot = 1
+kind = 1
+cooldown = 5.0
+damage = 14.0
+speed = 260.0
+duration = 0.2
+color = Color(1, 0.78, 0.5, 1)
+
+[sub_resource type="Resource" id="Up"]
+script = ExtResource("4_ability")
+id = &"tabby_cat_leap"
+display_name = "Cat Leap"
+description = "Springs up to recover"
+slot = 2
+kind = 2
+cooldown = 6.0
+damage = 6.0
+speed = 300.0
+radius = 18.0
+color = Color(1, 0.78, 0.5, 1)
+
+[sub_resource type="Resource" id="Down"]
+script = ExtResource("4_ability")
+id = &"tabby_claw_slam"
+display_name = "Claw Slam"
+description = "Slams the ground around you"
+slot = 3
+kind = 3
+cooldown = 7.0
+damage = 16.0
+radius = 30.0
+color = Color(1, 0.78, 0.5, 1)
+
+[resource]
+script = ExtResource("1_race")
+id = &"tabby"
+display_name = "Tabby"
+archetype = "Allrounder"
+description = "A street-smart cat with no weak spot."
+stats = SubResource("Stats")
+abilities = Array[ExtResource("4_ability")]([SubResource("Neutral"), SubResource("Side"), SubResource("Up"), SubResource("Down")])
+passive = SubResource("Passive")
+sheet = ExtResource("5_sheet")
+accent = Color(0.96, 0.64, 0.35, 1)

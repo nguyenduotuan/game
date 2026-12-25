@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/cat_controller.gd" id="1_ctrl"]
 [ext_resource type="Script" path="res://scripts/player/local_cat_input.gd" id="2_input"]
@@ -6,6 +6,9 @@
 [ext_resource type="Script" path="res://scripts/player/cat_wetness.gd" id="4_wet"]
 [ext_resource type="Script" path="res://scripts/player/cat_vitals.gd" id="5_vitals"]
 [ext_resource type="Script" path="res://scripts/combat/cat_attack.gd" id="6_attack"]
+[ext_resource type="Script" path="res://scripts/player/cat_race_state.gd" id="7_race"]
+[ext_resource type="Script" path="res://scripts/abilities/cat_abilities.gd" id="8_abilities"]
+[ext_resource type="Script" path="res://scripts/combat/cat_hurtbox.gd" id="9_hurtbox"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(12, 10)
@@ -46,11 +49,34 @@ attack = NodePath("../../Attack")
 script = ExtResource("5_vitals")
 controller = NodePath("..")
 
-[node name="Attack" type="Node" parent="." node_paths=PackedStringArray("controller", "visual", "animator", "vitals")]
+[node name="Race" type="Node" parent="." node_paths=PackedStringArray("controller", "animator", "vitals")]
+script = ExtResource("7_race")
+controller = NodePath("..")
+animator = NodePath("../Visual/Animator")
+vitals = NodePath("../Vitals")
+
+[node name="Attack" type="Node" parent="." node_paths=PackedStringArray("controller", "visual", "animator", "vitals", "race_state")]
 script = ExtResource("6_attack")
 controller = NodePath("..")
 visual = NodePath("../Visual")
 animator = NodePath("../Visual/Animator")
+vitals = NodePath("../Vitals")
+race_state = NodePath("../Race")
+
+[node name="Hurtbox" type="Node" parent="." node_paths=PackedStringArray("controller", "vitals", "race_state", "sprite")]
+script = ExtResource("9_hurtbox")
+controller = NodePath("..")
+vitals = NodePath("../Vitals")
+race_state = NodePath("../Race")
+sprite = NodePath("../Visual/Animator")
+
+[node name="Abilities" type="Node" parent="." node_paths=PackedStringArray("controller", "visual", "race_state", "attack", "hurtbox", "vitals")]
+script = ExtResource("8_abilities")
+controller = NodePath("..")
+visual = NodePath("../Visual")
+race_state = NodePath("../Race")
+attack = NodePath("../Attack")
+hurtbox = NodePath("../Hurtbox")
 vitals = NodePath("../Vitals")
 
 [node name="Wetness" type="Node2D" parent="." node_paths=PackedStringArray("sprite")]

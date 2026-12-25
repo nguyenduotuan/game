@@ -47,11 +47,23 @@ var _resting: bool = false
 
 
 func _ready() -> void:
-	sprite_frames = _build_frames()
+	sprite_frames = _build_frames(SHEET)
 	animation_finished.connect(_on_animation_finished)
 	if attack != null:
 		attack.attack_started.connect(_on_attack_started)
 	play(&"idle")
+
+
+## Swaps the fur (a race's sheet has the same layout), keeping the current animation and frame.
+func set_sheet(sheet: Texture2D) -> void:
+	var current := animation
+	var current_frame := frame
+	var was_playing := is_playing()
+	sprite_frames = _build_frames(sheet)
+	play(current)
+	set_frame_and_progress(current_frame, 0.0)
+	if not was_playing:
+		pause()
 
 
 func _physics_process(delta: float) -> void:
@@ -144,7 +156,7 @@ func _on_animation_finished() -> void:
 			play(&"lay_idle")
 
 
-func _build_frames() -> SpriteFrames:
+func _build_frames(sheet: Texture2D) -> SpriteFrames:
 	var frames := SpriteFrames.new()
 	frames.remove_animation(&"default")
 	for animation_name: StringName in ANIMATIONS:
@@ -154,7 +166,7 @@ func _build_frames() -> SpriteFrames:
 		frames.set_animation_loop(animation_name, info[3])
 		for column: int in info[1]:
 			var frame := AtlasTexture.new()
-			frame.atlas = SHEET
+			frame.atlas = sheet
 			frame.region = Rect2(Vector2(column * CELL_SIZE.x, info[0] * CELL_SIZE.y), CELL_SIZE)
 			frames.add_frame(animation_name, frame)
 	return frames

@@ -175,7 +175,7 @@ func _measure_jump(cat: CatController, sprint: bool, dash: bool) -> float:
 
 func _test_cat_animation() -> void:
 	print("Cat animation")
-	var frames := CatAnimator.new()._build_frames()
+	var frames := CatAnimator.new()._build_frames(CatAnimator.SHEET)
 	var sheet := CatAnimator.SHEET.get_image()
 	var all_frames_drawn := true
 	for animation_name: StringName in CatAnimator.ANIMATIONS:
@@ -673,7 +673,7 @@ func _test_wildlife() -> void:
 	await process_frame
 
 
-func _attack_dummy(world: Node2D, at: Vector2, hit_points: int, xp: int) -> AnimalHealth:
+func _attack_dummy(world: Node2D, at: Vector2, hit_points: float, xp: int) -> AnimalHealth:
 	var dummy := Node2D.new()
 	dummy.position = at
 	var sprite := Sprite2D.new()
@@ -746,23 +746,21 @@ func _test_combat() -> void:
 	var starts := [0]
 	attack.attack_started.connect(func() -> void: starts[0] += 1)
 
-	var front := _attack_dummy(world, Vector2(116, 0), 3, 7)
-	var behind := _attack_dummy(world, Vector2(84, 0), 3, 7)
-	var far := _attack_dummy(world, Vector2(150, 0), 3, 7)
-	Input.action_press(&"primary_attack")
+	var front := _attack_dummy(world, Vector2(116, 0), 30.0, 7)
+	var behind := _attack_dummy(world, Vector2(84, 0), 30.0, 7)
+	var far := _attack_dummy(world, Vector2(150, 0), 30.0, 7)
+	cat.attack_requested = true
 	await physics_frame
-	Input.action_release(&"primary_attack")
 	await physics_frame
 	_check(animator.animation == &"attack", "the cat plays its attack animation")
 	for i in 14:
 		await physics_frame
-	_check(front.health == 2, "an attack hits what is in front of the cat")
-	_check(behind.health == 3 and far.health == 3, "it does not hit things behind or out of reach")
-	_check(_find_label(world, "1"), "a hit shows a damage number")
+	_check(front.health == 20.0, "an attack hits what is in front of the cat")
+	_check(behind.health == 30.0 and far.health == 30.0, "it does not hit things behind or out of reach")
+	_check(_find_label(world, "10"), "a hit shows a damage number")
 
-	Input.action_press(&"primary_attack")
+	cat.attack_requested = true
 	await physics_frame
-	Input.action_release(&"primary_attack")
 	await physics_frame
 	_check(starts[0] == 1, "the attack cooldown blocks a second swing right away")
 	for i in 40:
@@ -771,11 +769,11 @@ func _test_combat() -> void:
 	attack.start_attack()
 	for i in 14:
 		await physics_frame
-	_check(behind.health == 2 and front.health == 2, "a cat facing left hits what is on its left")
+	_check(behind.health == 20.0 and front.health == 20.0, "a cat facing left hits what is on its left")
 
 	visual.scale.x = 1.0
-	front.max_health = 1
-	front.health = 1
+	front.max_health = 10.0
+	front.health = 10.0
 	var xp_before := vitals.xp
 	for i in 40:
 		await physics_frame
@@ -808,8 +806,8 @@ func _test_combat() -> void:
 		await physics_frame
 	mouse._state = Mouse.State.SITTING
 	mouse._timer = 100.0
-	mouse_health.take_hit(1, mouse.global_position + Vector2(-10, 0))
-	_check(mouse._state == Mouse.State.STUNNED and mouse_health.health == 1, "the first hit stuns the mouse")
+	mouse_health.take_hit(10.0, mouse.global_position + Vector2(-10, 0))
+	_check(mouse._state == Mouse.State.STUNNED and mouse_health.health == 10.0, "the first hit stuns the mouse")
 	var start_x := mouse.global_position.x
 	for i in 10:
 		await physics_frame
@@ -819,7 +817,7 @@ func _test_combat() -> void:
 	_check(mouse._state == Mouse.State.FLEEING or mouse._state == Mouse.State.DUCKING or mouse._state == Mouse.State.HIDDEN, "a wounded mouse panics and runs for a hole")
 	mouse._state = Mouse.State.SITTING
 	mouse._sprite.visible = true
-	mouse_health.take_hit(1, mouse.global_position + Vector2(-10, 0))
+	mouse_health.take_hit(10.0, mouse.global_position + Vector2(-10, 0))
 	_check(mouse._state == Mouse.State.DEAD, "the second hit kills the mouse")
 	_check(mouse_sprite.flip_v and mouse_sprite.rotation == 0.0, "a killed mouse just lies down, no tumbling")
 	for i in 8:
@@ -837,7 +835,7 @@ func _test_combat() -> void:
 	fish.gone.connect(func() -> void: fish_gone[0] = true)
 	await physics_frame
 	var fish_start_y := fish.position.y
-	(fish.get_node("Health") as AnimalHealth).take_hit(1, fish.global_position + Vector2(-10, 0))
+	(fish.get_node("Health") as AnimalHealth).take_hit(10.0, fish.global_position + Vector2(-10, 0))
 	for i in 20:
 		await physics_frame
 	_check((fish.get_node("Sprite") as AnimatedSprite2D).flip_v and fish.position.y < fish_start_y, "a killed fish turns belly-up and floats up")
@@ -858,7 +856,7 @@ func _test_combat() -> void:
 	var bird_gone := [false]
 	bird.gone.connect(func() -> void: bird_gone[0] = true)
 	await physics_frame
-	(bird.get_node("Health") as AnimalHealth).take_hit(1, bird.global_position + Vector2(-10, 0))
+	(bird.get_node("Health") as AnimalHealth).take_hit(10.0, bird.global_position + Vector2(-10, 0))
 	for i in 6:
 		await physics_frame
 	_check(bird.get_node("Sprite").rotation == 0.0 and (bird.get_node("Sprite") as AnimatedSprite2D).flip_v, "a shot bird drops belly-up without tumbling")
@@ -878,7 +876,7 @@ func _test_combat() -> void:
 	await physics_frame
 	var fish_root := wildlife.get_node("Fish")
 	var victim := fish_root.get_child(0) as Fish
-	(victim.get_node("Health") as AnimalHealth).take_hit(1, victim.global_position + Vector2(-5, 0))
+	(victim.get_node("Health") as AnimalHealth).take_hit(10.0, victim.global_position + Vector2(-5, 0))
 	for i in 420:
 		await physics_frame
 	var alive := 0
