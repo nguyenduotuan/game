@@ -54,7 +54,9 @@ A small, multiplayer-first 2D pixel-art cat game built around a shared side-scro
 3. Install on a phone with USB debugging enabled: `adb install -r build/CatGame.apk`, or copy the APK to the phone and open it (allow installs from unknown sources). With a connected device you can also use the editor's one-click deploy button.
 4. Play: touch controls appear automatically (joystick plus RUN, DASH, ATK, jump and USE buttons). LAN play needs the phone and host on the same Wi-Fi.
 
-Release (Play Store) signing is not set up; it needs a private release keystore that must never be committed. **iOS** is not set up: it needs a Mac with Xcode and an Apple Developer account.
+Release (Play Store) signing is not set up; it needs a private release keystore that must never be committed.
+
+**iOS (Codemagic):** The `ios-ipa` workflow in `codemagic.yaml` exports an App Store-signed IPA using bundle ID `com.nguyenduotuan.catgame`. Before building, set `IOS_TEAM_ID` as a secure Codemagic environment variable and add a matching App Store distribution certificate and provisioning profile to Codemagic's iOS code-signing settings. The IPA is collected as a build artifact and is not automatically published. The workflow has not yet been run; it requires Codemagic's macOS/Xcode environment and an Apple Developer account.
 
 **Tests (headless):**
 
