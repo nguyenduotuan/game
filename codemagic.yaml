@@ -53,9 +53,9 @@ workflows:
 
           xcodebuild \
             -project "$CM_BUILD_DIR/build/ios/CatGame.xcodeproj" \
-            --scheme CatGame \
-            --configuration Release \
-            --sdk iphoneos \
+            -scheme CatGame \
+            -configuration Release \
+            -sdk iphoneos \
             -destination "generic/platform=iOS" \
             -derivedDataPath "$CM_BUILD_DIR/build/ios/derived-data" \
             CODE_SIGNING_ALLOWED=NO \
