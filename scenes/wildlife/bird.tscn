@@ -1,0 +1,25 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/wildlife/bird.gd" id="1_bird"]
+[ext_resource type="Script" path="res://scripts/combat/animal_health.gd" id="2_health"]
+[ext_resource type="Texture2D" path="res://assets/sprites/x_eyes.png" id="3_x"]
+
+[node name="Bird" type="Node2D"]
+script = ExtResource("1_bird")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+
+[node name="DeadMark" type="Sprite2D" parent="."]
+visible = false
+z_index = 1
+texture = ExtResource("3_x")
+
+[node name="Health" type="Node" parent="." node_paths=PackedStringArray("sprite")]
+script = ExtResource("2_health")
+max_health = 1
+xp_reward = 12
+hit_offset = Vector2(2, 0)
+hit_radius = 9.0
+sprite = NodePath("../Sprite")
+debris_color = Color(0.3, 0.52, 0.85, 1)
+debris_gravity = 120.0

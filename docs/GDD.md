@@ -129,8 +129,9 @@ Initial movement is classic 2D platformer movement:
 - Jump.
 - Fall under gravity.
 - Collide with the environment.
+- Sprint (hold) and a short dash with a cooldown. Jumps keep their take-off speed: walking is short, sprinting goes further, and jumping during a dash lunges furthest.
 
-Advanced traversal such as climbing, swimming, wall jumping and dashing is deferred until justified by a game mode.
+Advanced traversal such as climbing, swimming and wall jumping is deferred until justified by a game mode.
 
 ### 6.2 Combat
 

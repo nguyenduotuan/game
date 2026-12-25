@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/wildlife/mouse_hole.gd" id="1_hole"]
+[ext_resource type="Texture2D" path="res://assets/sprites/mouse_hole.png" id="2_mound"]
+
+[node name="MouseHole" type="Node2D"]
+script = ExtResource("1_hole")
+
+[node name="Mound" type="Sprite2D" parent="."]
+position = Vector2(0, -2)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_mound")

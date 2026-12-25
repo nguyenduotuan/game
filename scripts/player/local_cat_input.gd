@@ -7,6 +7,8 @@ extends Node
 ## get this node.
 
 @export var controller: CatController
+## Turned off while menus such as the inventory are open; the cat then stands still.
+@export var input_enabled: bool = true
 
 
 func _init() -> void:
@@ -15,6 +17,15 @@ func _init() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if not input_enabled:
+		controller.move_direction = 0.0
+		controller.jump_requested = false
+		controller.sprint_requested = false
+		return
 	controller.move_direction = Input.get_axis(&"move_left", &"move_right")
-	if Input.is_action_just_pressed(&"jump"):
-		controller.jump_requested = true
+	# Holding jump keeps requesting it; the controller only acts on it while on
+	# the floor, so the cat re-jumps on each landing.
+	controller.jump_requested = Input.is_action_pressed(&"jump")
+	controller.sprint_requested = Input.is_action_pressed(&"sprint")
+	if Input.is_action_just_pressed(&"dash"):
+		controller.dash_requested = true

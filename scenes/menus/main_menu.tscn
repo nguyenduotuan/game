@@ -1,9 +1,16 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_far.png" id="2_far"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_trees_mid.png" id="3_mid"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_near.png" id="4_near"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_title"]
-font_size = 24
+font_size = 16
+font_color = Color(0.957, 0.635, 0.349, 1)
+shadow_size = 0
+shadow_color = Color(0.055, 0.086, 0.094, 1)
+shadow_offset = Vector2(2, 2)
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -14,14 +21,35 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="FarBackground" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.17, 0.18, 0.26, 1)
+mouse_filter = 2
+texture = ExtResource("2_far")
+
+[node name="MidBackground" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_mid")
+
+[node name="NearBackground" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_near")
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1

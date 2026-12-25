@@ -1,0 +1,111 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/inventory_panel.gd" id="1_panel"]
+[ext_resource type="Shader" path="res://scripts/ui/backdrop_dim.gdshader" id="2_dim"]
+[ext_resource type="PackedScene" path="res://scenes/ui/cat_preview.tscn" id="3_preview"]
+[ext_resource type="Texture2D" path="res://assets/ui/inventory/panel.png" id="5_art"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dim"]
+shader = ExtResource("2_dim")
+shader_parameter/darkness = 0.45
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_slot"]
+
+[node name="InventoryPanel" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_panel")
+slot_style = SubResource("StyleBoxEmpty_slot")
+visible = false
+
+[node name="Backdrop" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_dim")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+
+[node name="Window" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -104.0
+offset_top = -56.0
+offset_right = 104.0
+offset_bottom = 56.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Body" type="TextureRect" parent="Window"]
+layout_mode = 0
+offset_right = 208.0
+offset_bottom = 112.0
+mouse_filter = 2
+texture = ExtResource("5_art")
+
+[node name="Frame" type="Control" parent="Window"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Window/Frame"]
+layout_mode = 0
+offset_left = 97.0
+offset_top = 16.0
+offset_right = 191.0
+offset_bottom = 29.0
+theme_override_colors/font_color = Color(0.82, 0.74, 0.55, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.035, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 8
+text = "INVENTORY"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NameLabel" type="Label" parent="Window/Frame"]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 78.0
+offset_right = 85.0
+offset_bottom = 91.0
+theme_override_colors/font_color = Color(0.82, 0.74, 0.55, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.035, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 8
+text = "CAT"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CatPreview" parent="Window/Frame" instance=ExtResource("3_preview")]
+layout_mode = 0
+offset_left = 34.0
+offset_top = 40.0
+offset_right = 68.0
+offset_bottom = 74.0
+
+[node name="Grid" type="GridContainer" parent="Window/Frame"]
+layout_mode = 0
+offset_left = 97.0
+offset_top = 34.0
+offset_right = 191.0
+offset_bottom = 96.0
+columns = 6
+theme_override_constants/h_separation = 2
+theme_override_constants/v_separation = 2

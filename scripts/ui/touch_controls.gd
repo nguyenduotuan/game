@@ -9,3 +9,8 @@ extends Control
 
 func _ready() -> void:
 	visible = always_show or DisplayServer.is_touchscreen_available()
+
+
+## Shows the USE button only while something can be interacted with.
+func set_interact_visible(is_visible_now: bool) -> void:
+	$InteractButton.visible = is_visible_now

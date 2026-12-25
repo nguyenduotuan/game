@@ -41,7 +41,7 @@ A small, multiplayer-first 2D pixel-art cat game built around a shared side-scro
 2. Open `project.godot` in the editor and press **F5**, or run `godot --path .`.
 3. Follow the current milestone in `docs/roadmap.md`.
 
-**Controls (PC):** A/D or arrow keys move, Space/W/Up jump, J or left mouse attack (placeholder), K or right mouse ability (placeholder), E interact (placeholder), Esc back to menu. On touch devices a virtual joystick and buttons appear and trigger the same Input Map actions. To preview them on desktop, enable *Project Settings > Input Devices > Pointing > Emulate Touch From Mouse* and set `always_show` on the `TouchControls` node.
+**Controls (PC):** A/D or arrow keys move, Space/W/Up jump (hold to keep jumping), Shift sprint (hold), L dash (short, with a cooldown; RUN and DASH buttons on touch), K or left mouse click attack (the ATK button on touch), J or right mouse ability (placeholder), E interact (walk up to the teleporter rune in the hub to open the mode selection; Infinite loads the world), Esc goes back one step (world → hub, hub → main menu). On touch devices a virtual joystick and buttons appear and trigger the same Input Map actions; a USE button appears while something can be interacted with. To preview them on desktop, enable *Project Settings > Input Devices > Pointing > Emulate Touch From Mouse* and set `always_show` on the `TouchControls` node.
 
 **Tests (headless):**
 
@@ -57,12 +57,17 @@ The script exits with code 0 when all checks pass. Tests do not cover device fee
 project.godot        Engine settings, Input Map, rendering config
 scenes/main/         Application root (the only place that switches scenes)
 scenes/menus/        Main menu
-scenes/hub/          Placeholder side-scrolling hub
-scenes/player/       Placeholder cat
+scenes/hub/          Flat hub shown after Play (same tileset, backdrop and lighting as the world) with a teleporter
+scenes/world/        Side-scrolling parkour world, 2400 px wide, with two ponds (entered via the hub teleporter → Infinite mode)
+scenes/player/       Placeholder cat (sprite and light)
 scenes/ui/           Touch controls (joystick and buttons)
+assets/              Art, fonts and the pixel UI theme (sources and licences: assets/ASSETS.md)
+resources/           Godot resources (tileset)
 scripts/<area>/      Scripts for each of the scene folders, plus scripts/session/
 tests/               Headless test runner
 tools/               Local, git-ignored tools (e.g. downloaded Godot binary)
 ```
+
+> The current art (tiles, backgrounds, cat) is generated placeholder art that the pipeline was built around. Replace it with real assets (see `assets/ASSETS.md`).
 
 > Multiplayer, profiles, cat classes, abilities, combat and game modes are not implemented yet. The first game mode and several gameplay details remain undecided.
