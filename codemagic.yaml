@@ -18,7 +18,7 @@ workflows:
           mkdir -p "$downloads/godot" "$downloads/templates" "$templates"
 
           curl --fail --location --silent --show-error \
-            "https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSION/Godot_v${GODOT_VERSION}_macos.universal.zip" \
+            "https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSION/Godot_v${GODOT_VERSION}_macos.arm64.zip" \
             --output "$downloads/godot.zip"
           unzip -q "$downloads/godot.zip" -d "$downloads/godot"
 
