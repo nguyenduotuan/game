@@ -24,6 +24,7 @@ const FLY_SECONDS := 0.28
 const DEAL_STAGGER := 0.07
 const MAX_FLYING_BACKS := 4
 const OPPONENT_TOP := 34.0
+const OPPONENT_CAT_TOP := 72.0 # feet on the far edge of the table
 const PILES_TOP := 116.0
 const PILE_GAP := 8.0
 const MAX_NAME_LENGTH := 8
@@ -55,6 +56,7 @@ var _choice_row: HBoxContainer
 var _hand_layer: Control
 var _hand_buttons: Array[TextureButton] = []
 var _fx_layer: Control
+var _my_arrow: Polygon2D
 ## Player id -> centre of their button, kept from the last layout so cards can fly to and from it.
 var _opponent_centers: Dictionary = {}
 
@@ -100,6 +102,9 @@ func _ready() -> void:
 	_fx_layer = Control.new()
 	_fx_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_fx_layer)
+	_my_arrow = CardFx.turn_arrow(self)
+	_my_arrow.position = Vector2(240.0, HAND_TOP - 12.0)
+	_my_arrow.visible = false
 
 
 ## Tells the table which game it shows and who sits there; call it once, before the first snapshot.
@@ -126,6 +131,7 @@ func show_snapshot(snapshot: Dictionary) -> void:
 		_animate_changes(previous, removed)
 	elif new_round:
 		_animate_new_round()
+	_my_arrow.visible = _my_turn()
 	_pass_button.visible = _my_turn() and bool(snapshot.get("can_pass", false))
 	_focus_something()
 
@@ -194,8 +200,10 @@ func _build_piles() -> void:
 	add_child(_stock_button)
 	_stock_label = Label.new()
 	_stock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_stock_label.size = Vector2(CARD.x + 16, 12)
-	_stock_label.modulate = COLOR_TEXT
+	_stock_label.size = Vector2(CARD.x, 12)
+	_stock_label.add_theme_color_override("font_color", Color(1, 0.95, 0.75))
+	_stock_label.add_theme_color_override("font_outline_color", Color(0.1, 0.06, 0.04))
+	_stock_label.add_theme_constant_override("outline_size", 4)
 	_stock_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_stock_label)
 	_discard_card = TextureRect.new()
@@ -205,7 +213,7 @@ func _build_piles() -> void:
 	var go_fish := _is_go_fish()
 	var left := 240.0 - CARD.x / 2.0 if go_fish else 240.0 - PILE_GAP / 2.0 - CARD.x
 	_stock_button.position = Vector2(left, PILES_TOP)
-	_stock_label.position = Vector2(left - 8.0, PILES_TOP + CARD.y + 2.0)
+	_stock_label.position = Vector2(left, PILES_TOP + CARD.y / 2.0 - 5.0) # written on the card back
 	_discard_card.position = Vector2(240.0 + PILE_GAP / 2.0, PILES_TOP)
 	_discard_card.visible = not go_fish
 	if go_fish:
@@ -220,22 +228,45 @@ func _refresh_opponents() -> void:
 	var counts: Dictionary = _snapshot.get("counts", {})
 	var books: Dictionary = _snapshot.get("books", {})
 	var asking := _my_turn() and _is_go_fish() and _selected_rank >= 0
-	for id: int in _snapshot.get("order", []):
+	var order: Array = _snapshot.get("order", [])
+	for id: int in order:
 		if id == local_id:
 			continue
 		var button := Button.new()
 		button.custom_minimum_size = Vector2(54, 0)
-		button.text = "%s\n%d" % [_name_of(id), int(counts.get(id, 0))]
+		button.text = _name_of(id)
 		if _is_go_fish():
 			button.text += "\nB%d" % (books.get(id, []) as Array).size()
+		_make_plain(button)
 		if id == int(_snapshot.get("current", -1)) and _is_playing():
 			button.add_theme_color_override("font_color", COLOR_TURN)
+			CardFx.turn_arrow(button).position = Vector2(27.0, -2.0)
 		button.disabled = not asking
 		button.mouse_filter = Control.MOUSE_FILTER_STOP if asking else Control.MOUSE_FILTER_IGNORE
 		button.pressed.connect(_on_opponent_pressed.bind(id))
 		button.set_meta(&"id", id)
+		var cat := DealerCat.make_opponent(Vector2(7.0, OPPONENT_CAT_TOP - OPPONENT_TOP), 0.7)
+		var held: Array[Texture2D] = []
+		held.resize(int(counts.get(id, 0)))
+		held.fill(_texture(CardDeck.HIDDEN))
+		cat.hold_cards(held, str(held.size()) if not held.is_empty() else "")
+		button.add_child(cat)
 		_opponents.add_child(button)
 	_cache_opponent_centers.call_deferred()
+
+
+## Names are plain small text, not a boxed button; a focused one gets a thin outline.
+func _make_plain(button: Button) -> void:
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	var focus := StyleBoxFlat.new()
+	focus.bg_color = Color(0, 0, 0, 0)
+	focus.border_color = COLOR_TURN
+	focus.set_border_width_all(1)
+	button.add_theme_stylebox_override("focus", focus)
+	button.add_theme_font_size_override("font_size", 6)
+	button.add_theme_color_override("font_disabled_color", COLOR_TEXT)
+	button.add_theme_color_override("font_color", COLOR_TEXT)
 
 
 func _refresh_piles() -> void:

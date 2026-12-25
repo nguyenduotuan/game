@@ -2,6 +2,7 @@
 
 class_shrine.png and rune_totem.png: three 48 x 64 cells in one row, bottom-centred
 (base, additive glow, ground shadow) - the same layout as profile_statue.png.
+teleporter_dais.png: the stone platform under the hub's game-mode rune (base, glow).
 Run from the project root: python3 assets/placeholder/generate_hub_structures.py
 """
 from PIL import Image
@@ -156,6 +157,44 @@ def save(name, base_glow):
     sheet.save(f"assets/sprites/{name}.png")
 
 
+def make_dais():
+    """teleporter_dais.png: a 112 x 16 three-tier stone platform for the game-mode rune
+    (base and additive rune-glow cells stacked vertically), bottom row on the ground."""
+    w, h = 112, 16
+    base = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    glow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    tiers = [(1, 110, 10, 14), (10, 101, 5, 9), (22, 89, 1, 4)]
+    for i, (x0, x1, y0, y1) in enumerate(tiers):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                c = STONE[1]
+                if y == y0:
+                    c = STONE[3]
+                elif y == y1 or x == x1:
+                    c = STONE[0]
+                elif x == x0:
+                    c = STONE[2]
+                elif (x - x0) % 12 == 0 or h01(x, y, 4 + i) > 0.88:
+                    c = STONE[0]  # block joints and wear
+                put(base, x, y, c)
+        for x in range(x0, x1 + 1):
+            if h01(x, i, 11) > 0.6:
+                put(base, x, y0, MOSS[1] if h01(x, i, 12) > 0.5 else MOSS[0])
+    # rune inlays on the riser of each tier
+    for i, (x0, x1, y0, y1) in enumerate(tiers):
+        y = y0 + 2 if i < 2 else y0 + 2
+        for k, x in enumerate(range(x0 + 6, x1 - 4, 10)):
+            for dx, dy in ((0, 0), (1, 0), (2, 0), (1, -1), (1, 1)) if k % 2 else ((0, 0), (2, 0), (1, 1), (0, -1), (2, -1)):
+                put(base, x + dx, y + dy, (40, 90, 86))
+                put(glow, x + dx, y + dy, GLOW_RUNE)
+    outline(base)
+    sheet = Image.new("RGBA", (w, h * 2), (0, 0, 0, 0))
+    sheet.paste(base, (0, 0))
+    sheet.paste(glow, (0, h))
+    sheet.save("assets/sprites/teleporter_dais.png")
+
+
 if __name__ == "__main__":
     save("class_shrine", make_shrine())
     save("rune_totem", make_totem())
+    make_dais()

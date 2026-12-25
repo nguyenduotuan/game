@@ -8,19 +8,25 @@ signal solo_requested
 signal host_requested(max_players: int)
 signal join_requested(address: String, port: int)
 signal back_requested
+## The host's game setting changed (see CardGames.option_settings).
+signal option_changed(value: int)
 
 const DEFAULT_LOBBY_SIZE := 4
-const VISIBLE_PARTIES := 4
+const VISIBLE_PARTIES := 3
 const DIM := Color(0.78, 0.62, 0.45)
 
 ## Main sets these before the menu enters the tree.
 var mode: StringName = &""
 var mode_title: String = ""
+## The current game setting; Main sets it before the menu enters the tree.
+var option: int = 0
 
+var _panel: PanelContainer
 var _lobby_size: int = DEFAULT_LOBBY_SIZE
 var _listener: LanListener
 var _party_list: VBoxContainer
 var _size_label: Label
+var _option_label: Label
 var _address_edit: LineEdit
 var _status: Label
 var _host_button: Button
@@ -32,7 +38,12 @@ func _ready() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override(&"panel", VineFrame.make_style())
 	center.add_child(panel)
+	_panel = panel
+	resized.connect(_fit_panel)
+	panel.minimum_size_changed.connect(_fit_panel.call_deferred)
+	panel.resized.connect(_fit_panel.call_deferred)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override(&"separation", 6)
 	panel.add_child(column)
@@ -70,6 +81,9 @@ func _ready() -> void:
 	if soulmate:
 		_size_label.text = "2"
 	column.add_child(host_row)
+	var settings := CardGames.option_settings(mode)
+	if not settings.is_empty():
+		column.add_child(_make_option_row(settings))
 	column.add_child(HSeparator.new())
 
 	var found := Label.new()
@@ -119,6 +133,12 @@ func _ready() -> void:
 		show_status("Cannot search the network (port in use). Join by IP instead.")
 	_refresh_parties()
 	_host_button.grab_focus()
+	_fit_panel.call_deferred()
+
+
+func _fit_panel() -> void:
+	if _panel != null:
+		VineFrame.fit(_panel, size)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -136,6 +156,34 @@ func _button(text: String, width: float) -> Button:
 	button.text = text
 	button.custom_minimum_size = Vector2(width, 20.0)
 	return button
+
+
+func _make_option_row(settings: Dictionary) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 6)
+	var label := Label.new()
+	label.text = str(settings["label"])
+	label.add_theme_color_override(&"font_color", DIM)
+	row.add_child(label)
+	var fewer := _button("-", 20)
+	fewer.pressed.connect(_change_option.bind(-1, settings))
+	row.add_child(fewer)
+	_option_label = Label.new()
+	_option_label.custom_minimum_size.x = 18.0
+	_option_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	row.add_child(_option_label)
+	var more := _button("+", 20)
+	more.pressed.connect(_change_option.bind(1, settings))
+	row.add_child(more)
+	option = clampi(option, int(settings["min"]), int(settings["max"]))
+	_option_label.text = str(option)
+	return row
+
+
+func _change_option(step: int, settings: Dictionary) -> void:
+	option = clampi(option + step, int(settings["min"]), int(settings["max"]))
+	_option_label.text = str(option)
+	option_changed.emit(option)
 
 
 func _change_lobby_size(step: int) -> void:

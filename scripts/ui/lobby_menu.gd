@@ -24,6 +24,7 @@ var mode_title: String = ""
 ## Shown instead of the default waiting hint (e.g. "Host is choosing the map").
 var hint_override: String = ""
 
+var _panel: PanelContainer
 var _title: Label
 var _rows: GridContainer
 var _friendly_fire: CheckButton
@@ -37,7 +38,12 @@ func _ready() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override(&"panel", VineFrame.make_style())
 	center.add_child(panel)
+	_panel = panel
+	resized.connect(_fit_panel)
+	panel.minimum_size_changed.connect(_fit_panel.call_deferred)
+	panel.resized.connect(_fit_panel.call_deferred)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override(&"separation", 6)
 	panel.add_child(column)
@@ -81,6 +87,12 @@ func _ready() -> void:
 	session.roster_changed.connect(refresh)
 	refresh()
 	(_start_button if _start_button.visible else _leave_button).grab_focus()
+	_fit_panel.call_deferred()
+
+
+func _fit_panel() -> void:
+	if _panel != null:
+		VineFrame.fit(_panel, size)
 
 
 func _unhandled_input(event: InputEvent) -> void:

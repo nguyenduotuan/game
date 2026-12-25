@@ -9,6 +9,25 @@ const CONFETTI_COLORS: Array[Color] = [
 ]
 
 
+## A small bobbing arrow whose tip points down at its position; whoever's turn it is gets one.
+## Presentation only: the table shows or hides it and sets its position.
+static func turn_arrow(layer: Node) -> Polygon2D:
+	var arrow := Polygon2D.new()
+	arrow.polygon = PackedVector2Array([Vector2(-5, -7), Vector2(5, -7), Vector2(0, 1)])
+	arrow.color = Color(0.96, 0.7, 0.3)
+	arrow.z_index = 20
+	var outline := Polygon2D.new()
+	outline.polygon = PackedVector2Array([Vector2(-7, -8), Vector2(7, -8), Vector2(0, 4)])
+	outline.color = Color(0.18, 0.11, 0.063)
+	outline.show_behind_parent = true
+	arrow.add_child(outline)
+	layer.add_child(arrow)
+	var tween := arrow.create_tween().set_loops()
+	tween.tween_property(arrow, "offset:y", -3.0, 0.35).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(arrow, "offset:y", 0.0, 0.35).set_trans(Tween.TRANS_SINE)
+	return arrow
+
+
 ## Sparks flying out from `center` and fading.
 static func burst(layer: Node, center: Vector2, color: Color, count: int = 12, radius: float = 26.0) -> void:
 	for i in count:

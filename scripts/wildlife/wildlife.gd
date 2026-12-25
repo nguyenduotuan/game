@@ -11,6 +11,8 @@ const BIRD_SCENE: PackedScene = preload("res://scenes/wildlife/bird.tscn")
 ## Where fish may swim (centres of the fish), in world coordinates.
 @export var pond_rect: Rect2 = Rect2(618, 233, 108, 17)
 @export var fish_count: int = 4
+## Fish species that live here (rows of fish_sheet.png).
+@export var fish_species: PackedInt32Array = PackedInt32Array([0, 1, 2])
 @export var mouse_count: int = 4
 ## Seconds between birds, chosen at random in this range.
 @export var bird_delay_min: float = 6.0
@@ -32,7 +34,7 @@ var _bird_timer: float = 0.0
 
 func _ready() -> void:
 	for i in fish_count:
-		_spawn_fish(i % Fish.SPECIES_COUNT)
+		_spawn_fish(fish_species[i % fish_species.size()])
 	for i in mouse_count:
 		_spawn_mouse(_holes.get_child(i % _holes.get_child_count()) as MouseHole)
 	_bird_timer = randf_range(2.0, bird_delay_min)

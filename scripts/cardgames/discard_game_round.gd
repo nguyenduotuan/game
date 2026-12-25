@@ -10,6 +10,9 @@ extends HandGameRound
 ## The card drawn this turn, which is then the only card the player may play; -1 otherwise.
 var drawn_card: int = -1
 
+## Cards that always stay in the stock after dealing.
+const RESERVED_CARDS := 12
+
 
 ## True when `card` may go on the discard pile now.
 func can_play(_card: int) -> bool:
@@ -82,7 +85,12 @@ func _is_starter(_card: int) -> bool:
 	return true
 
 
-func _deal_hands(hand_size: int) -> void:
+## Deals `default_size` cards each, or the host's `option`, never more than the deck can carry.
+@warning_ignore("integer_division")
+func _deal_hands(default_size: int) -> void:
+	var hand_size := default_size
+	if option > 0:
+		hand_size = mini(option, (stock.size() - RESERVED_CARDS) / order.size())
 	for _round in hand_size:
 		for id in order:
 			_give(id, 1)

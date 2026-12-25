@@ -59,6 +59,9 @@ var _current_scene: Node
 var _profile: PlayerProfile
 var _race: CatRace
 var _pending_mode: StringName = &""
+## The host's setting of the pending card game (CardGames.option_settings), 0 when it has none.
+var _card_option: int = 0
+var _card_menu_back: Callable = Callable()
 var _net: NetSession
 ## True while this player waits in someone else's hub for the host to host a game.
 var _hub_guest: bool = false
@@ -92,6 +95,7 @@ func show_main_menu() -> void:
 	var menu := _switch_to(MAIN_MENU_SCENE) as MainMenu
 	_play_music(MENU_MUSIC)
 	menu.play_requested.connect(show_hub)
+	menu.card_games_requested.connect(show_card_games_from_main_menu)
 	menu.profile_requested.connect(show_profile)
 	menu.quit_requested.connect(get_tree().quit)
 
@@ -132,6 +136,7 @@ func show_hub() -> void:
 	hub.profile_requested.connect(_open_profile.bind(show_hub))
 	hub.class_selection_requested.connect(show_class_menu)
 	hub.progression_requested.connect(show_progression)
+	hub.play_door_intro()
 
 
 ## The race menu opened from the hub's class shrine: choosing only remembers the class.
@@ -175,16 +180,31 @@ func show_mode_menu() -> void:
 
 
 func show_card_menu() -> void:
+	_show_card_menu(show_mode_menu)
+
+
+func show_card_games_from_main_menu() -> void:
+	_show_card_menu(show_main_menu)
+
+
+func _show_card_menu(back: Callable) -> void:
+	_card_menu_back = back
+	_display_card_menu()
+
+
+func _display_card_menu() -> void:
 	var menu := _switch_to(CARD_MENU_SCENE) as CardGameMenu
 	_play_music(MODE_MENU_MUSIC)
 	menu.game_selected.connect(_on_card_game_selected)
-	menu.back_requested.connect(show_mode_menu)
+	menu.back_requested.connect(_card_menu_back)
 
 
 func show_party_menu(message: String = "") -> void:
 	var menu := _switch_to(PARTY_MENU_SCENE, func(scene: Node) -> void:
 		(scene as PartyMenu).mode = _pending_mode
-		(scene as PartyMenu).mode_title = _mode_title()) as PartyMenu
+		(scene as PartyMenu).mode_title = _mode_title()
+		(scene as PartyMenu).option = _card_option) as PartyMenu
+	menu.option_changed.connect(func(value: int) -> void: _card_option = value)
 	if not message.is_empty():
 		menu.show_status(message)
 	menu.solo_requested.connect(_on_solo_requested.bind(menu))
@@ -259,6 +279,7 @@ func show_card_table() -> void:
 	else:
 		table = _switch_to(HAND_GAME_SCENE, func(scene: Node) -> void:
 			(scene as HandGameMode).game_id = _pending_mode
+			(scene as HandGameMode).option = _card_option
 			(scene as HandGameMode).profile = _profile
 			(scene as HandGameMode).net = _net if _net.in_party() else null)
 	_play_music(HUB_MUSIC)
@@ -335,6 +356,7 @@ func _on_mode_selected(mode_id: StringName) -> void:
 func _on_card_game_selected(game_id: StringName) -> void:
 	if CardGames.is_card_game(game_id):
 		_pending_mode = game_id
+		_card_option = int(CardGames.option_settings(game_id).get("default", 0))
 		show_party_menu()
 
 
@@ -390,7 +412,7 @@ func _is_card_game() -> bool:
 ## Backing out of the party or cat menus returns to the menu the mode was picked in.
 func _back_to_mode_selection() -> void:
 	if _is_card_game():
-		show_card_menu()
+		_display_card_menu()
 	else:
 		show_mode_menu()
 
@@ -402,7 +424,7 @@ func _exit_to_hub() -> void:
 
 func _exit_to_card_menu() -> void:
 	_net.leave()
-	show_card_menu()
+	_display_card_menu()
 
 
 func _leave_party(message: String) -> void:

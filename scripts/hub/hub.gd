@@ -21,9 +21,17 @@ var profile_path: String = ProfileStore.DEFAULT_PATH
 ## The hub session (null in tests): its pending visitors fill the letterbox.
 var net: NetSession
 
-const WORLD_SIZE := Vector2i(640, 270)
+const WORLD_SIZE := Vector2i(1120, 270)
+const CAT_SCENE: PackedScene = preload("res://scenes/player/cat.tscn")
+## Middle of the left cottage's door, where the cat steps out when the hub is entered.
+const DOOR_POSITION := Vector2(400.0, 224.0)
 
 var _interactables_in_range: int = 0
+## Other members of this hub by peer id: their cat and the link that mirrors its pose.
+var _remote_cats: Dictionary = {}
+var _remote_links: Dictionary = {}
+## True while the door intro walks the cat out (input is off then).
+var _intro_walking: bool = false
 
 @onready var _player: CatController = $Cat
 @onready var _cat_input: LocalCatInput = $Cat/LocalInput
@@ -34,9 +42,12 @@ var _interactables_in_range: int = 0
 @onready var _statue: ProfileStatue = $ProfileStatue
 @onready var _shrine: ProfileStatue = $ClassShrine
 @onready var _totem: ProfileStatue = $RuneTotem
+@onready var _pipi: Caretaker = $Caretakers/Pipi
+@onready var _popo: Caretaker = $Caretakers/Popo
 @onready var _letterbox: Letterbox = $UI/Letterbox
 @onready var _mailbox: MailboxPanel = $UI/MailboxPanel
 @onready var _touch_controls: TouchControls = $UI/TouchControls
+@onready var _doorway: CanvasItem = $Town/Doorway
 
 
 func _ready() -> void:
@@ -63,7 +74,7 @@ func _ready() -> void:
 	_teleporter.activated.connect(mode_selection_requested.emit)
 	_statue.player_in_range_changed.connect(_on_interactable_range_changed)
 	_statue.activated.connect(profile_requested.emit)
-	for structure: Interactable in [_shrine, _totem]:
+	for structure: Interactable in [_shrine, _totem, _pipi, _popo]:
 		structure.player_in_range_changed.connect(_on_interactable_range_changed)
 	_shrine.activated.connect(class_selection_requested.emit)
 	_totem.activated.connect(progression_requested.emit)
@@ -74,7 +85,64 @@ func _ready() -> void:
 	if net != null:
 		net.requests_changed.connect(_refresh_mail)
 		_show_visiting_label()
+		_setup_members()
 	_refresh_mail()
+
+
+## Shows every other hub member's cat and mirrors our own pose to them.
+func _setup_members() -> void:
+	if not net.is_active():
+		return
+	var link := NetCatLink.new()
+	_player.add_child(link)
+	link.setup(net, true, _player)
+	net.cat_state_received.connect(_on_member_state)
+	net.game_event.connect(_on_member_event)
+	net.roster_changed.connect(_sync_members)
+	_sync_members()
+
+
+func _sync_members() -> void:
+	for id: int in _remote_cats.keys():
+		if not net.players.has(id):
+			(_remote_cats[id] as Node).queue_free()
+			_remote_cats.erase(id)
+			_remote_links.erase(id)
+	for id in net.player_ids():
+		if id != net.local_id() and not _remote_cats.has(id):
+			_add_member(id)
+	# Newcomers learn our class from this; resent on every roster change.
+	if race != null:
+		net.send_event(&"hub_race", {"race": str(race.id)})
+
+
+func _add_member(id: int) -> void:
+	var cat := CAT_SCENE.instantiate() as CatController
+	cat.get_node("LocalInput").free()
+	cat.position = _player.global_position
+	add_child(cat)
+	var link := NetCatLink.new()
+	cat.add_child(link)
+	link.setup(net, false, cat)
+	(cat.get_node("NameTag") as CatNameTag).show_name(str(net.players[id]["name"]), NetCombat.player_color(_remote_cats.size(), false))
+	_remote_cats[id] = cat
+	_remote_links[id] = link
+
+
+func _on_member_state(sender_id: int, state: Dictionary) -> void:
+	if _remote_links.has(sender_id):
+		(_remote_links[sender_id] as NetCatLink).apply_state(state)
+
+
+func _on_member_event(sender_id: int, kind: StringName, data: Dictionary) -> void:
+	if not _remote_cats.has(sender_id):
+		return
+	if kind == &"hub_race":
+		var member_race := RaceCatalog.find(StringName(str(data.get("race", ""))))
+		if member_race != null:
+			((_remote_cats[sender_id] as Node).get_node("Race") as CatRaceState).apply(member_race)
+	else:
+		(_remote_links[sender_id] as NetCatLink).present_event(kind, data)
 
 
 ## Rebuilds the letterbox badge and, if open, the mail list from the profile and the session.
@@ -131,11 +199,34 @@ func _save_inventory() -> void:
 
 
 func _set_interaction_enabled(enabled: bool) -> void:
-	for interactable: Interactable in [_teleporter, _statue, _shrine, _totem]:
+	for interactable: Interactable in [_teleporter, _statue, _shrine, _totem, _pipi, _popo]:
 		interactable.interaction_enabled = enabled
 
 
+## Called by Main when the hub is entered: the door opens, the cat fades in at the
+## doorway and walks out, the door closes and the player gets control.
+func play_door_intro() -> void:
+	_player.global_position = DOOR_POSITION
+	_camera.global_position = DOOR_POSITION
+	_cat_input.input_enabled = false
+	_set_interaction_enabled(false)
+	_player.modulate.a = 0.0
+	var tween := create_tween()
+	tween.tween_property(_doorway, "modulate:a", 1.0, 0.25)
+	tween.tween_callback(func() -> void: _intro_walking = true)
+	tween.tween_property(_player, "modulate:a", 1.0, 0.3)
+	tween.tween_interval(0.2)
+	tween.tween_callback(func() -> void: _intro_walking = false)
+	tween.tween_property(_doorway, "modulate:a", 0.0, 0.25)
+	await tween.finished
+	_cat_input.input_enabled = true
+	_set_interaction_enabled(true)
+
+
 func _physics_process(_delta: float) -> void:
+	if _intro_walking:
+		# Runs after LocalCatInput (priority -1) and before the cat's own controller.
+		_player.move_direction = 1.0
 	_camera.global_position = _player.global_position
 
 

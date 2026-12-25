@@ -16,6 +16,7 @@ const GAME_MAU_MAU: StringName = CardGames.MAU_MAU
 const GAME_UNO: StringName = CardGames.UNO
 const GAME_GO_FISH: StringName = CardGames.GO_FISH
 const GAME_BLIND_AUCTION: StringName = CardGames.BLIND_AUCTION
+const GAME_SKIP_BO: StringName = CardGames.SKIP_BO
 
 const SCROLL_SIZE := Vector2(88, 150)
 const SCROLL_NORMAL: Texture2D = preload("res://assets/ui/mode_menu/card_active.png")
@@ -38,8 +39,10 @@ const GAMES: Array[Dictionary] = [
 		"emblem": preload("res://assets/ui/mode_menu/emblem_star.png")},
 	{"id": GAME_GO_FISH, "name": "Go Fish", "locked": false,
 		"emblem": preload("res://assets/ui/icon_fish.png")},
-	{"id": GAME_BLIND_AUCTION, "name": "Blind Auction", "locked": false,
-		"emblem": preload("res://assets/ui/mode_menu/emblem_diamond.png")},
+	{"id": GAME_BLIND_AUCTION, "name": "Blind\nAuction", "locked": false,
+		"emblem": preload("res://assets/ui/mode_menu/emblem_jester.png")},
+	{"id": GAME_SKIP_BO, "name": "Skip-Bo", "locked": false,
+		"emblem": preload("res://assets/ui/mode_menu/emblem_star.png")},
 ]
 
 @onready var _scrolls: HBoxContainer = %Scrolls

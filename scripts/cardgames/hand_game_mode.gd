@@ -1,6 +1,6 @@
 class_name HandGameMode
 extends Node2D
-## A table for the hand games without a dealer (Mau Mau, Uno, Go Fish), alone against computer
+## A table for the hand games without a dealer (Mau Mau, Uno, Go Fish, Skip-Bo), alone against computer
 ## cats or with friends over a LAN party.
 ##
 ## The host (or the only player of a solo game) owns a HandGameRound, validates every action
@@ -30,9 +30,11 @@ const EVENT_STATE := &"hg_state"
 const EVENT_ACTION := &"hg_action"
 const EVENT_READY := &"hg_ready"
 ## The keys of an action a client may send (all values are plain ints, "t" is a string).
-const ACTION_INT_KEYS: Array[String] = ["card", "suit", "color", "target", "rank"]
+const ACTION_INT_KEYS: Array[String] = ["card", "suit", "color", "target", "rank", "src", "slot", "pile"]
 
 var game_id: StringName = CardGames.MAU_MAU
+## The host's setting for the game (see CardGames.option_settings); 0 for the game's default.
+var option: int = 0
 var profile: PlayerProfile
 var net: NetSession
 
@@ -48,7 +50,8 @@ var _players_ready: Dictionary = {}
 var _sign_text: String = ""
 
 @onready var _table_sprite: Sprite2D = $Table
-@onready var _hand_table: HandTable = %HandTable
+## A HandTable, or a SkipBoTable for Skip-Bo; both have `setup`, `show_snapshot`, `names` and `action_requested`.
+@onready var _hand_table: Control = %HandTable
 @onready var _sign: Label = %SignLabel
 @onready var _tally: Label = %TallyLabel
 @onready var _next_button: Button = %NextButton
@@ -58,9 +61,11 @@ var _sign_text: String = ""
 func _ready() -> void:
 	if game_id == CardGames.GO_FISH:
 		_table_sprite.texture = POND_TABLE
+	if game_id == CardGames.SKIP_BO:
+		_swap_in_skip_bo_table()
 	_names = _human_names()
-	_hand_table.setup(game_id, _names, _local_id())
-	_hand_table.action_requested.connect(_request_action)
+	_hand_table.call(&"setup", game_id, _names, _local_id())
+	_hand_table.connect(&"action_requested", _request_action)
 	_next_button.pressed.connect(_start_round)
 	_leave_button.pressed.connect(exit_requested.emit)
 	if net != null:
@@ -81,6 +86,15 @@ func _ready() -> void:
 	else:
 		net.send_event(EVENT_READY, {}, NetSession.HOST_ID)
 		_refresh_ui()
+
+
+func _swap_in_skip_bo_table() -> void:
+	var table := SkipBoTable.new()
+	var parent := _hand_table.get_parent()
+	parent.add_child(table)
+	parent.move_child(table, _hand_table.get_index())
+	_hand_table.queue_free()
+	_hand_table = table
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -128,12 +142,18 @@ func _human_names() -> Dictionary:
 
 
 func _make_round() -> HandGameRound:
+	var round: HandGameRound
 	match game_id:
 		CardGames.UNO:
-			return UnoRound.new()
+			round = UnoRound.new()
 		CardGames.GO_FISH:
-			return GoFishRound.new()
-	return MauMauRound.new()
+			round = GoFishRound.new()
+		CardGames.SKIP_BO:
+			round = SkipBoRound.new()
+		_:
+			round = MauMauRound.new()
+	round.option = option
+	return round
 
 
 # ---------------------------------------------------------------- host: the round
@@ -271,8 +291,8 @@ func _on_net_event(sender_id: int, kind: StringName, data: Dictionary) -> void:
 
 func _apply_snapshot() -> void:
 	_names = _snapshot.get("names", _names)
-	_hand_table.names = _names
-	_hand_table.show_snapshot(_snapshot)
+	_hand_table.set(&"names", _names)
+	_hand_table.call(&"show_snapshot", _snapshot)
 	_refresh_ui()
 
 

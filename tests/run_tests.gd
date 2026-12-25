@@ -76,6 +76,7 @@ func _run_card_tests() -> void:
 	_test_blackjack_round()
 	_test_blind_auction()
 	_test_hand_games()
+	_test_skip_bo()
 	_test_hand_game_actions()
 	_test_special_card_effects()
 	await _test_blackjack_mode()
@@ -569,13 +570,13 @@ func _test_hub() -> void:
 	Input.action_release(&"interact")
 	_check(activations[0] == 0, "interact does nothing away from the teleporter")
 
-	cat.global_position = Vector2(teleporter.global_position.x + 40.0, 224.0)
+	cat.global_position = Vector2(teleporter.global_position.x + 40.0, teleporter.global_position.y - 1.0)
 	for i in 60:
 		await physics_frame
 	_check(glyph.modulate.a > 0.95 and light.base_energy > 0.7, "rune glows up when the cat is next to it")
 	_check(is_zero_approx(rune.position.y) and not prompt.visible, "rune stays down and no prompt when only near")
 
-	cat.global_position = Vector2(teleporter.global_position.x, 224.0)
+	cat.global_position = teleporter.global_position + Vector2(0.0, -1.0)
 	for i in 60:
 		await physics_frame
 	_check(prompt.visible and use_button.visible, "prompt and touch button show on the teleporter")
@@ -640,7 +641,7 @@ func _test_hub() -> void:
 		await physics_frame
 	_check(not statue_prompt.visible and not use_button.visible and statue_glow.modulate.a < 0.3, "the statue dims and its prompt hides after walking away")
 
-	cat.global_position = Vector2(teleporter.global_position.x, 224.0)
+	cat.global_position = teleporter.global_position + Vector2(0.0, -1.0)
 	for i in 60:
 		await physics_frame
 	Input.action_press(&"interact")
@@ -1396,8 +1397,10 @@ func _test_blind_auction() -> void:
 	round.add_seat(2)
 	# Prizes (hearts) worth 5, 3, 2; bids are the spades Ace-King worth rank + 1.
 	round.start([17, 15, 14])
-	_check(round.submit(1, 4), "a bid is accepted")
-	_check(not round.submit(1, 5), "a second bid is refused")
+	_check(round.select(1, 3) and round.select(1, 4) and round.reveal.is_empty(), "a selection can change and does not resolve")
+	_check(round.snapshot_for(2)["hands"][1].all(func(card: int) -> bool: return card == CardDeck.HIDDEN), "the opponent's hand is face down")
+	_check(round.confirm(1), "a confirmed bid is accepted")
+	_check(not round.select(1, 5), "a confirmed bid cannot change")
 	_check(not round.snapshot_for(2).has("bids") and round.snapshot_for(2)["my_bid"] == -1, "the opponent's bid stays hidden")
 	round.submit(2, 4)
 	_check(round.reveal["winner"] == 0 and round.pool.size() == 2 and round.tie_streak == 1, "a tie adds a prize to the pool")
@@ -1731,14 +1734,29 @@ func _test_card_game_flow() -> void:
 	_remove_scratch_profile()
 	root.add_child(main)
 	await process_frame
+	var main_menu := _current_scene(main) as MainMenu
+	_check(main_menu != null and _find_button(main_menu, "Card Games") != null, "the start menu has a card game shortcut")
+	_find_button(main_menu, "Card Games").pressed.emit()
+	await process_frame
+	var shortcut_menu := _current_scene(main) as CardGameMenu
+	_check(shortcut_menu != null, "the start menu opens the card game selector")
+	shortcut_menu.game_selected.emit(CardGameMenu.GAME_BLACKJACK)
+	await process_frame
+	var shortcut_party := _current_scene(main) as PartyMenu
+	_check(shortcut_party != null and shortcut_party.mode == CardGameMenu.GAME_BLACKJACK, "the shortcut opens the matching lobby browser")
+	shortcut_party.back_requested.emit()
+	await process_frame
+	(_current_scene(main) as CardGameMenu).back_requested.emit()
+	await process_frame
+	_check(_current_scene(main) is MainMenu, "backing out of the shortcut returns to the start menu")
 	main.show_mode_menu()
 	await process_frame
 	(_current_scene(main) as GameModeMenu).mode_selected.emit(GameModeMenu.MODE_CARDS)
 	await process_frame
 	var menu := _current_scene(main) as CardGameMenu
 	_check(menu != null, "the Cards mode opens the card game menu")
-	_check(_find_label(menu, "Blackjack") and _find_label(menu, "Poker") and _find_label(menu, "Mau Mau") and _find_label(menu, "Uno") and _find_label(menu, "Go Fish"), "the menu lists the card games")
-	_check(menu.find_children("*", "Button", true, false).size() == 7, "every card game and Back can be pressed")
+	_check(_find_label(menu, "Blackjack") and _find_label(menu, "Poker") and _find_label(menu, "Mau Mau") and _find_label(menu, "Uno") and _find_label(menu, "Go Fish") and _find_label(menu, "Blind\nAuction") and _find_label(menu, "Skip-Bo"), "the menu lists the card games")
+	_check(menu.find_children("*", "Button", true, false).size() == 8, "every card game and Back can be pressed")
 	menu.game_selected.emit(CardGameMenu.GAME_BLACKJACK)
 	await process_frame
 	var party := _current_scene(main) as PartyMenu
@@ -1945,6 +1963,81 @@ func _test_hand_games() -> void:
 		_check(finished == 20, "%s: computer players finish 20 rounds with every card accounted for" % CardGames.title(game))
 
 
+func _test_skip_bo() -> void:
+	print("Skip-Bo")
+	var round := SkipBoRound.new()
+	round.option = 8
+	for id in [1, 2]:
+		round.add_seat(id)
+	_check(round.start_round() and round.stocks[1].size() == 8 and round.stocks[2].size() == 8, "the host's setting sets the stock pile size")
+	_check(round.hands[1].size() == 5 and round.hands[2].is_empty() and round.stock.size() == 162 - 16 - 5, "the first player draws five, the others wait for their turn")
+	# Player 1: 1, 3, wild, 7, 7 in hand; stock top 2.
+	round.hands[1] = [1, 3, 0, 7, 7] as Array[int]
+	round.stocks[1] = [9, 2] as Array[int]
+	var play := {"t": "play", "card": 1, "src": SkipBoRound.Source.HAND, "slot": 0, "pile": 0}
+	_check(round.apply(1, play) and round.builds[0].size() == 1, "a 1 starts a build pile")
+	_check(not round.apply(1, {"t": "play", "card": 3, "src": SkipBoRound.Source.HAND, "slot": 0, "pile": 0}), "a 3 does not fit on a pile holding a 1")
+	_check(round.apply(1, {"t": "play", "card": 2, "src": SkipBoRound.Source.STOCK, "slot": 0, "pile": 0}) and round.stocks[1] == [9], "the stock top goes onto the pile")
+	_check(round.apply(1, {"t": "play", "card": 0, "src": SkipBoRound.Source.HAND, "slot": 0, "pile": 0}) and round.builds[0].size() == 3, "a Skip-Bo stands for the next number")
+	_check(round.apply(1, {"t": "play", "card": 3, "src": SkipBoRound.Source.HAND, "slot": 0, "pile": 1}) == false, "a 3 does not start a new pile either")
+	_check(not round.apply(2, {"t": "discard", "card": 1, "slot": 0}) and round.current == 1, "only the current player may act")
+	_check(round.apply(1, {"t": "discard", "card": 7, "slot": 2}) and round.discards[1][2] == [7] and round.current == 2 and round.hands[2].size() == 5, "discarding ends the turn and the next player draws to five")
+	var snapshot := round.snapshot_for(2)
+	_check(snapshot["builds"] == [3, 0, 0, 0] and snapshot["stock_tops"][1] == 9 and not snapshot.has("hands") and snapshot["counts"][1] == 2, "a snapshot shows the piles and only counts of the hands")
+	# A finished pile is cleared, an emptied hand is refilled, an emptied stock wins.
+	round.current = 1
+	round.builds[2] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] as Array[int]
+	round.hands[1] = [12] as Array[int]
+	_check(round.apply(1, {"t": "play", "card": 12, "src": SkipBoRound.Source.HAND, "slot": 0, "pile": 2}) and round.builds[2].is_empty() and round.completed.size() == 12 and round.hands[1].size() == 5, "a pile reaching 12 is cleared and an empty hand is refilled")
+	round.builds[1] = [1] as Array[int]
+	round.stocks[1] = [2] as Array[int]
+	_check(round.apply(1, {"t": "play", "card": 2, "src": SkipBoRound.Source.STOCK, "slot": 0, "pile": 1}) and round.phase == HandGameRound.Phase.RESULTS and round.winners == [1], "playing the last stock card wins")
+	var crowded := SkipBoRound.new()
+	crowded.option = 30
+	for id in 8:
+		crowded.add_seat(id + 1)
+	crowded.start_round()
+	_check(crowded.stock_size < 30 and crowded.stock.size() >= SkipBoRound.RESERVED_CARDS - SkipBoRound.HAND_SIZE, "a big table shrinks the stock so the deck is enough")
+	var mau := MauMauRound.new()
+	mau.option = 8
+	for id in [1, 2]:
+		mau.add_seat(id)
+	mau.start_round()
+	_check(mau.hands[1].size() == 8 and mau.hands[2].size() == 8, "Mau Mau deals the host's number of cards")
+	var uno := UnoRound.new()
+	for id in [1, 2]:
+		uno.add_seat(id)
+	uno.start_round()
+	_check(uno.hands[1].size() == UnoRound.HAND_SIZE, "Uno deals its default without a setting")
+	# Computer players finish whole games with every card accounted for.
+	var finished := 0
+	for _attempt in 10:
+		var sim := SkipBoRound.new()
+		sim.option = 6
+		for id in [1, 2, 3]:
+			sim.add_seat(id)
+		sim.start_round()
+		var moves := 0
+		var intact := true
+		while sim.phase == HandGameRound.Phase.PLAYING and moves < 5000:
+			var action := sim.bot_action(sim.current)
+			if action.is_empty() or not sim.apply(sim.current, action):
+				intact = false
+				break
+			moves += 1
+			var total := sim.stock.size() + sim.completed.size()
+			for id in sim.order:
+				total += sim.hands[id].size() + sim.stocks[id].size()
+				for pile: Array in sim.discards[id]:
+					total += pile.size()
+			for pile: Array in sim.builds:
+				total += pile.size()
+			intact = intact and total == 162
+		if sim.phase == HandGameRound.Phase.RESULTS and intact and sim.winners.size() == 1:
+			finished += 1
+	_check(finished == 10, "Skip-Bo: computer players finish 10 games with every card accounted for")
+
+
 func _test_hand_game_mode() -> void:
 	print("Hand game tables")
 	for game_id in CardGames.HAND_GAMES:
@@ -1956,9 +2049,16 @@ func _test_hand_game_mode() -> void:
 		_check(round.order.size() == 1 + HandGameMode.SOLO_BOTS, "%s: a solo table seats the player and two cats" % CardGames.title(game_id))
 		mode.call("_start_round")
 		round.current = HandGameMode.SOLO_ID
+		if game_id == CardGames.SKIP_BO:
+			round.call("_on_turn_changed") # Skip-Bo draws the hand when the turn starts
 		mode.call("_after_change")
 		await process_frame
 		await process_frame
+		if game_id == CardGames.SKIP_BO:
+			await _check_skip_bo_table(mode)
+			mode.queue_free()
+			await process_frame
+			continue
 		var table := mode.get_node("%HandTable") as HandTable
 		var hand_buttons: Array = table.get("_hand_buttons")
 		var opponents := table.get("_opponents") as HBoxContainer
@@ -1976,6 +2076,29 @@ func _test_hand_game_mode() -> void:
 			_check(actions.size() == 1 and actions[0]["t"] == "draw", "%s: pressing the stock asks to draw" % CardGames.title(game_id))
 		mode.queue_free()
 		await process_frame
+
+
+func _check_skip_bo_table(mode: HandGameMode) -> void:
+	var tables := mode.find_children("*", "SkipBoTable", true, false)
+	_check(tables.size() == 1 and mode.find_children("*", "HandTable", true, false).is_empty(), "Skip-Bo: the mode swaps in its own table")
+	var table := tables[0] as SkipBoTable
+	var actions: Array[Dictionary] = []
+	table.action_requested.connect(func(action: Dictionary) -> void: actions.append(action))
+	var hand := _skip_bo_buttons(table, SkipBoTable.HAND_TOP)
+	_check(hand.size() == SkipBoRound.HAND_SIZE and mode.get_node("%SignLabel").text.contains("turn"), "Skip-Bo: the table shows the hand and whose turn it is")
+	hand[0].pressed.emit()
+	var discard_pile := _skip_bo_buttons(table, SkipBoTable.OWN_TOP)[1]
+	discard_pile.pressed.emit()
+	_check(actions.size() == 1 and actions[0]["t"] == "discard" and actions[0]["slot"] == 0, "Skip-Bo: pick a hand card, then a discard pile to end the turn")
+
+
+func _skip_bo_buttons(table: SkipBoTable, top: float) -> Array[Button]:
+	var found: Array[Button] = []
+	for child in table.get_child(0).get_children():
+		if child is Button and absf((child as Button).position.y - top) < 9.0:
+			found.append(child)
+	found.sort_custom(func(a: Button, b: Button) -> bool: return a.position.x < b.position.x)
+	return found
 
 
 func _test_special_card_effects() -> void:

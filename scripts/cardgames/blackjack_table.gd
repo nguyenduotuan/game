@@ -15,7 +15,6 @@ const MAX_SEAT_WIDTH := 84.0
 const SEAT_TOP := 158.0
 const SEAT_ARC := 0.4
 const BADGE_OFFSET_Y := 46.0
-const AVATAR_OFFSET_Y := 56.0
 const NAME_OFFSET_Y := 82.0
 const CHIPS_OFFSET_Y := 92.0
 const HAND_GAP := 6.0
@@ -32,7 +31,8 @@ const RESULT_DELAY := 0.5
 ## A reaction to a new card waits for the card to arrive.
 const DEAL_SAFETY_DELAY := 0.45
 ## The seated cat: the first frame of the sitting row of the cat sheet (32 x 24 cells).
-const AVATAR_REGION := Rect2(0, 7 * 24, 32, 24)
+const SEAT_CAT_SCALE := 0.75
+const SEAT_CAT_LIFT := 14.0 # the cat sits behind the top of the cards
 const MAX_NAME_LENGTH := 9
 
 const COLOR_NAME := Color(0.92, 0.86, 0.72)
@@ -50,7 +50,8 @@ const COLOR_PUSH := Color(0.96, 0.84, 0.45)
 class SeatView:
 	extends RefCounted
 
-	var avatar: Sprite2D
+	var avatar: DealerCat
+	var arrow: Polygon2D
 	var name_label: Label
 	var badge: Label
 	var chips_label: Label
@@ -100,6 +101,7 @@ func show_snapshot(snapshot: Dictionary) -> void:
 		var data: Dictionary = seats.get(id, {})
 		if not data.is_empty():
 			_show_seat(id, data, index, order.size(), phase)
+			(_seat_views[id] as SeatView).arrow.visible = int(snapshot.get("to_act", -1)) == id
 	_show_dealer(snapshot, phase)
 	_set_dealer_mood(seats.get(_local_id, {}), phase)
 	var round_number := int(snapshot.get("round", 0))
@@ -124,8 +126,8 @@ func _show_seat(id: int, data: Dictionary, index: int, count: int, phase: int) -
 	var offset := index - (count - 1) / 2.0
 	var center_x := SCREEN_CENTER_X + offset * seat_width
 	var top := SEAT_TOP + SEAT_ARC * offset * offset
-	seat.avatar.position = Vector2(center_x, top + AVATAR_OFFSET_Y + AVATAR_REGION.size.y / 2.0)
-	seat.avatar.flip_h = center_x > SCREEN_CENTER_X + 1.0
+	seat.avatar.position = Vector2(center_x - SEAT_CAT_SCALE * DealerCat.FRAME_SIZE.x / 2.0, top - SEAT_CAT_LIFT)
+	seat.arrow.position = Vector2(center_x, top - SEAT_CAT_LIFT - 2.0)
 	_place_label(seat.name_label, center_x, top + NAME_OFFSET_Y, seat_width)
 	_place_label(seat.badge, center_x, top + BADGE_OFFSET_Y, seat_width)
 	_place_label(seat.chips_label, center_x, top + CHIPS_OFFSET_Y, seat_width)
@@ -212,15 +214,10 @@ func _seat_card_step(hands: Array, seat_width: float) -> float:
 func _create_seat(id: int) -> SeatView:
 	var info: Dictionary = _infos.get(id, {})
 	var seat := SeatView.new()
-	seat.avatar = Sprite2D.new()
-	var race := info.get("race") as CatRace
-	if race == null:
-		race = RaceCatalog.default_race()
-	var texture := AtlasTexture.new()
-	texture.atlas = race.sheet
-	texture.region = AVATAR_REGION
-	seat.avatar.texture = texture
+	seat.avatar = DealerCat.make_opponent(Vector2.ZERO, SEAT_CAT_SCALE)
 	_avatar_layer.add_child(seat.avatar)
+	seat.arrow = CardFx.turn_arrow(_avatar_layer)
+	seat.arrow.visible = false
 	seat.name_label = _make_label(COLOR_LOCAL if id == _local_id else COLOR_NAME)
 	seat.name_label.text = str(info.get("name", "?")).left(MAX_NAME_LENGTH)
 	seat.badge = _make_label(COLOR_TOTAL)
@@ -235,7 +232,7 @@ func _remove_left_seats(order: Array) -> void:
 	for id: int in _seat_views.keys():
 		if not order.has(id):
 			var seat := _seat_views[id] as SeatView
-			for node: Node in [seat.avatar, seat.name_label, seat.badge, seat.chips_label]:
+			for node: Node in [seat.avatar, seat.arrow, seat.name_label, seat.badge, seat.chips_label]:
 				node.queue_free()
 			for card in seat.cards:
 				card.queue_free()

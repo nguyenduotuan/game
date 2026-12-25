@@ -4,6 +4,7 @@ extends Control
 ## decides what happens next. Everything else here is decorative animation.
 
 signal play_requested
+signal card_games_requested
 signal profile_requested
 signal quit_requested
 
@@ -24,6 +25,7 @@ const CAT_ENTRANCES := [
 const WALK_SPEED := 34.0
 
 @onready var _play_button: Button = %PlayButton
+@onready var _card_games_button: Button = %CardGamesButton
 @onready var _profile_button: Button = %ProfileButton
 @onready var _quit_button: Button = %QuitButton
 @onready var _sign: Control = %Sign
@@ -38,6 +40,7 @@ var _time := 0.0
 
 func _ready() -> void:
 	_play_button.pressed.connect(play_requested.emit)
+	_card_games_button.pressed.connect(card_games_requested.emit)
 	_profile_button.pressed.connect(profile_requested.emit)
 	_quit_button.pressed.connect(quit_requested.emit)
 	_play_button.grab_focus()

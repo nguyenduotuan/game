@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/cardgames/blackjack_mode.gd" id="1_mode"]
 [ext_resource type="Script" path="res://scripts/cardgames/blackjack_table.gd" id="2_table"]
@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" path="res://assets/backgrounds/bg_bushes.png" id="9_bushes"]
 [ext_resource type="Texture2D" path="res://assets/cardgames/table_blackjack.png" id="10_table"]
 [ext_resource type="Texture2D" path="res://assets/cardgames/dealer_cat.png" id="11_dealer"]
+[ext_resource type="Script" path="res://scripts/cardgames/card_screen_fit.gd" id="99_fit"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
 blend_mode = 1
@@ -86,6 +87,9 @@ script = ExtResource("3_dealer")
 [node name="Hands" type="Node2D" parent="." node_paths=PackedStringArray("dealer")]
 script = ExtResource("2_table")
 dealer = NodePath("../Dealer")
+
+[node name="ScreenFit" type="Node" parent="."]
+script = ExtResource("99_fit")
 
 [node name="Ui" type="CanvasLayer" parent="."]
 

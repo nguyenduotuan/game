@@ -18,6 +18,8 @@ const COLOR_TEXT := Color(0.92, 0.86, 0.72)
 const COLOR_WIN := Color(0.7, 1.0, 0.6)
 const DIMMED := Color(0.55, 0.55, 0.55)
 const FLIP_SECONDS := 0.18
+const FLY_DELAY := 1.0
+const FLY_SECONDS := 0.45
 
 var names: Dictionary = {}
 var local_id: int = 0
@@ -26,6 +28,9 @@ var _snapshot: Dictionary = {}
 var _last_reveal: int = 0
 var _last_pool_size: int = 0
 var _last_round: int = 0
+## The reveal whose prizes have already flown to the winner.
+var _taken_reveal: int = 0
+var _opponent_cat: DealerCat
 var _pool_label: Label
 var _end_label: Label
 var _confirm_button: Button
@@ -49,6 +54,9 @@ func _ready() -> void:
 	_confirm_button.size = Vector2(100, 22)
 	_confirm_button.pressed.connect(bid_confirmed.emit)
 	add_child(_confirm_button)
+	_opponent_cat = DealerCat.make_opponent(Vector2(212, 50), 1.0)
+	add_child(_opponent_cat)
+	move_child(_opponent_cat, 0)
 	_score_labels[0] = _label(Vector2(6, 80), 150, HORIZONTAL_ALIGNMENT_LEFT)
 	_score_labels[1] = _label(Vector2(6, 192), 150, HORIZONTAL_ALIGNMENT_LEFT)
 
@@ -69,6 +77,8 @@ func show_snapshot(snapshot: Dictionary) -> void:
 	if new_game:
 		_last_reveal = 0
 		new_reveal = false
+	if new_game:
+		_taken_reveal = 0
 	_draw_hands(snapshot, me, opponent, bidding)
 	var mine_open := bidding and me == local_id and not bool(snapshot["committed"].get(me, false))
 	_confirm_button.visible = bidding and me == local_id
@@ -79,6 +89,8 @@ func show_snapshot(snapshot: Dictionary) -> void:
 	_draw_bids(snapshot, reveal, me, opponent, bidding, new_reveal)
 	if new_reveal:
 		_last_reveal = int(reveal["n"])
+		if int(reveal["winner"]) != 0:
+			_fly_prizes_later(int(reveal["n"]), int(reveal["winner"]))
 	_end_label.text = _end_text(snapshot, me) if phase == BlindAuctionRound.Phase.OVER else ""
 
 
@@ -87,11 +99,11 @@ func _draw_hands(snapshot: Dictionary, me: int, opponent: int, bidding: bool) ->
 	var theirs := _layers["opp_hand"] as Control
 	_clear(theirs)
 	var opponent_hand: Array = hands.get(opponent, [])
-	for i in opponent_hand.size():
-		var card := _card_rect(int(opponent_hand[i]))
-		card.position = Vector2(240.0 - opponent_hand.size() * 15.0 + i * 30.0, OPPONENT_TOP)
-		card.modulate = DIMMED
-		theirs.add_child(card)
+	var held: Array[Texture2D] = []
+	for card_id: int in opponent_hand:
+		held.append(CardArt.texture_for(card_id))
+	_opponent_cat.hold_cards(held)
+	_label(Vector2(274, 84), 60, HORIZONTAL_ALIGNMENT_LEFT, theirs).text = "x%d" % opponent_hand.size()
 	var mine := _layers["hand"] as Control
 	_clear(mine)
 	var my_hand: Array = hands.get(me, [])
@@ -122,8 +134,10 @@ func _draw_scores(snapshot: Dictionary, me: int, opponent: int) -> void:
 	for row in rows:
 		var id: int = row[0]
 		var cards: Array = snapshot["collected"].get(id, [])
+		cards = cards.slice(0, cards.size() - _held_back(snapshot, id))
 		var label := _score_labels[row[1]] as Label
-		label.text = "%s  %d pts" % [str(names.get(id, "?")).left(8), int(scores.get(id, 0))]
+		var points := int(scores.get(id, -1))
+		label.text = "%s  %s pts" % [str(names.get(id, "?")).left(8), str(points) if points >= 0 else "?"]
 		label.position.y = float(row[2]) - 18.0
 		for i in cards.size():
 			var mini := _card_rect(int(cards[i]))
@@ -132,10 +146,50 @@ func _draw_scores(snapshot: Dictionary, me: int, opponent: int) -> void:
 			collected.add_child(mini)
 
 
+## How many of a winner's cards are still sitting in the pool, waiting to fly over.
+func _held_back(snapshot: Dictionary, id: int) -> int:
+	var reveal: Dictionary = snapshot.get("reveal", {})
+	if int(snapshot["phase"]) != BlindAuctionRound.Phase.REVEAL or int(reveal.get("winner", 0)) != id:
+		return 0
+	return 0 if int(reveal["n"]) == _taken_reveal else reveal["prizes"].size()
+
+
+func _fly_prizes_later(reveal_n: int, winner: int) -> void:
+	var tween := create_tween()
+	tween.tween_interval(FLY_DELAY)
+	tween.tween_callback(_fly_prizes.bind(reveal_n, winner))
+
+
+## The won prizes shrink and slide from the pool into the winner's collection.
+func _fly_prizes(reveal_n: int, winner: int) -> void:
+	if int(_snapshot.get("reveal", {}).get("n", 0)) != reveal_n:
+		return
+	var ids: Array = _snapshot["ids"]
+	var me := local_id if ids.has(local_id) else int(ids[0])
+	var row_y := 208.0 if winner == me else 98.0
+	var count: int = _snapshot["collected"][winner].size()
+	var cards: Array[Node] = (_layers["pool"] as Control).get_children()
+	var first: int = count - cards.size()
+	for i in cards.size():
+		var card := cards[i] as Control
+		var tween := card.create_tween().set_parallel(true)
+		var delay: float = i * 0.06
+		tween.tween_property(card, "position", Vector2(6.0 + (first + i) * 8.0, row_y - 2.0), FLY_SECONDS).set_delay(delay).set_trans(Tween.TRANS_CUBIC)
+		tween.tween_property(card, "scale", Vector2(MINI, MINI), FLY_SECONDS).set_delay(delay)
+	var done := create_tween()
+	done.tween_interval(FLY_SECONDS + cards.size() * 0.06)
+	done.tween_callback(func() -> void:
+		if int(_snapshot.get("reveal", {}).get("n", 0)) == reveal_n:
+			_taken_reveal = reveal_n
+			show_snapshot(_snapshot))
+
+
 func _draw_pool(snapshot: Dictionary, reveal: Dictionary, bidding: bool) -> void:
 	var pool_layer := _layers["pool"] as Control
 	_clear(pool_layer)
 	var pool: Array = snapshot["pool"] if bidding else reveal.get("prizes", snapshot["pool"])
+	if not bidding and int(reveal.get("n", 0)) == _taken_reveal:
+		pool = []
 	var ties := int(snapshot["ties"])
 	var value := int(snapshot["pool_value"])
 	if not bidding:

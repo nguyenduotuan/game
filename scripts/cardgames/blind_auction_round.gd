@@ -159,13 +159,18 @@ func bot_bid(id: int) -> int:
 func snapshot_for(viewer: int) -> Dictionary:
 	var hands := {}
 	var committed := {}
+	var collected := {}
+	var scores := {}
 	for id in ids:
+		var visible := id == viewer or phase == Phase.OVER
+		scores[id] = score_of(id) if visible else -1
+		collected[id] = _collected[id].duplicate() if visible else _collected[id].map(func(_card: int) -> int: return CardDeck.HIDDEN)
 		# Only a seat's own cards are sent to it; the opponent's hand is face down.
 		hands[id] = hand_of(id).duplicate() if id == viewer else hand_of(id).map(func(_card: int) -> int: return CardDeck.HIDDEN)
 		committed[id] = _bids.has(id)
 	return {
 		"phase": int(phase), "round": game_number, "ids": ids.duplicate(),
-		"hands": hands, "collected": _collected.duplicate(true), "scores": _scores.duplicate(),
+		"hands": hands, "collected": collected, "scores": scores,
 		"committed": committed, "my_bid": picked(viewer), "pool": pool.duplicate(),
 		"pool_value": pool_value(), "ties": tie_streak, "left": _deck.size(),
 		"reveal": reveal.duplicate(true), "winners": winners() if phase == Phase.OVER else [],

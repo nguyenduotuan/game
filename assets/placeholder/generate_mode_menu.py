@@ -166,6 +166,25 @@ def emblem_claws():
     return img
 
 
+def emblem_jester():
+    """A jester's three-pointed hat with bells over a smiling face, for Blind Auction."""
+    img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    # Three floppy points: the outer two droop sideways, the middle one flops over.
+    d.line([(8, 15), (6, 8), (2, 9)], fill=WHITE, width=3, joint="curve")
+    d.line([(23, 15), (25, 8), (29, 9)], fill=WHITE, width=3, joint="curve")
+    d.line([(15, 15), (15, 6), (19, 2)], fill=WHITE, width=3, joint="curve")
+    for x, y in ((2, 13), (29, 13), (22, 3)):
+        d.ellipse([x - 2, y - 2, x + 2, y + 2], fill=WHITE)
+    d.rectangle([4, 15, 27, 18], fill=WHITE)
+    d.line([(7, 16), (24, 16)], fill=(0, 0, 0, 0))
+    d.ellipse([7, 18, 24, 30], outline=WHITE)
+    d.rectangle([11, 22, 12, 23], fill=WHITE)
+    d.rectangle([19, 22, 20, 23], fill=WHITE)
+    d.arc([11, 22, 20, 28], 20, 160, fill=WHITE)
+    return img
+
+
 ACTIVE = ((168, 126, 80), (190, 148, 98), (140, 100, 62), (100, 66, 40), (60, 38, 24))
 LOCKED = {
     "rust": ((78, 44, 36), (90, 52, 42), (64, 36, 30), (46, 28, 24), (30, 18, 16)),
@@ -184,6 +203,7 @@ if __name__ == "__main__":
         make_card(pal, seed, shade(WOOD, 0.55)).save(f"assets/ui/mode_menu/card_locked_{name}.png")
     make_focus().save("assets/ui/mode_menu/card_focus.png")
     for name, make in (("infinity", emblem_infinity), ("lock", emblem_lock),
-                       ("diamond", emblem_diamond), ("star", emblem_star), ("claws", emblem_claws)):
+                       ("diamond", emblem_diamond), ("star", emblem_star), ("claws", emblem_claws),
+                       ("jester", emblem_jester)):
         make().save(f"assets/ui/mode_menu/emblem_{name}.png")
     print("mode menu art generated")

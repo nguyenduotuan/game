@@ -10,7 +10,8 @@ signal gone
 
 const SHEET: Texture2D = preload("res://assets/sprites/fish_sheet.png")
 const CELL := Vector2i(18, 10)
-const SPECIES_COUNT := 3
+## The last two species are koi, used by the hub pond.
+const SPECIES_COUNT := 5
 const ANIMATIONS := {&"swim": [0, 0, 6, 9.0, true]}
 
 const FLEE_DISTANCE := 46.0

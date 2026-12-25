@@ -26,6 +26,9 @@ var stock: Array[int] = []
 var discard: Array[int] = []
 var winners: Array[int] = []
 var wins: Dictionary = {}
+## The host's setting for the game (see CardGames.option_settings): cards dealt to each player in
+## Mau Mau and Uno, the stock pile in Skip-Bo. 0 means the game's default.
+var option: int = 0
 
 var _rng := RandomNumberGenerator.new()
 

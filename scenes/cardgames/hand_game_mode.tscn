@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/cardgames/hand_game_mode.gd" id="1_mode"]
 [ext_resource type="Script" path="res://scripts/cardgames/hand_table.gd" id="2_table"]
@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/backgrounds/bg_rays.png" id="8_rays"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/bg_bushes.png" id="9_bushes"]
 [ext_resource type="Texture2D" path="res://assets/cardgames/table_round.png" id="10_table"]
+[ext_resource type="Script" path="res://scripts/cardgames/card_screen_fit.gd" id="99_fit"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
 blend_mode = 1
@@ -73,6 +74,9 @@ centered = false
 position = Vector2(0, 100)
 texture = ExtResource("10_table")
 centered = false
+
+[node name="ScreenFit" type="Node" parent="."]
+script = ExtResource("99_fit")
 
 [node name="Ui" type="CanvasLayer" parent="."]
 
