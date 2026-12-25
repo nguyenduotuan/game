@@ -1,0 +1,75 @@
+workflows:
+  ios-ipa:
+    name: iOS IPA
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.nguyenduotuan.catgame
+      vars:
+        GODOT_VERSION: 4.8-stable
+    scripts:
+      - name: Install Godot and iOS export templates
+        script: |
+          #!/usr/bin/env bash
+          set -euo pipefail
+
+          downloads="$CM_BUILD_DIR/build/codemagic"
+          templates="$HOME/Library/Application Support/Godot/export_templates/4.8.stable"
+          mkdir -p "$downloads/godot" "$downloads/templates" "$templates"
+
+          curl --fail --location --silent --show-error \
+            "https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSION/Godot_v${GODOT_VERSION}_macos.universal.zip" \
+            --output "$downloads/godot.zip"
+          unzip -q "$downloads/godot.zip" -d "$downloads/godot"
+
+          curl --fail --location --silent --show-error \
+            "https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSION/Godot_v${GODOT_VERSION}_export_templates.tpz" \
+            --output "$downloads/export_templates.tpz"
+          unzip -q "$downloads/export_templates.tpz" -d "$downloads/templates"
+          cp -R "$downloads/templates/templates/." "$templates/"
+
+      - name: Set iOS team ID
+        script: |
+          #!/usr/bin/env bash
+          set -euo pipefail
+
+          if [[ ! "${IOS_TEAM_ID:-}" =~ ^[A-Z0-9]{10}$ ]]; then
+            echo "Set IOS_TEAM_ID to your 10-character Apple Developer Team ID in Codemagic."
+            exit 1
+          fi
+          sed -i '' "s/__IOS_TEAM_ID__/$IOS_TEAM_ID/" "$CM_BUILD_DIR/export_presets.cfg"
+
+      - name: Import Godot project
+        script: |
+          #!/usr/bin/env bash
+          set -euo pipefail
+
+          "$CM_BUILD_DIR/build/codemagic/godot/Godot.app/Contents/MacOS/Godot" \
+            --headless --editor --path "$CM_BUILD_DIR" --quit
+
+      - name: Export iOS Xcode project
+        script: |
+          #!/usr/bin/env bash
+          set -euo pipefail
+
+          "$CM_BUILD_DIR/build/codemagic/godot/Godot.app/Contents/MacOS/Godot" \
+            --headless --path "$CM_BUILD_DIR" \
+            --export-release "iOS" "$CM_BUILD_DIR/build/ios/CatGame"
+
+      - name: Apply signing profiles
+        script: |
+          xcode-project use-profiles \
+            --project "$CM_BUILD_DIR/build/ios/CatGame.xcodeproj"
+
+      - name: Build IPA
+        script: |
+          xcode-project build-ipa \
+            --project "$CM_BUILD_DIR/build/ios/CatGame.xcodeproj" \
+            --scheme CatGame
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
