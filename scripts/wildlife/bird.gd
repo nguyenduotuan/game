@@ -57,6 +57,7 @@ func _ready() -> void:
 	_sprite.flip_h = _direction < 0.0
 	_health.debris_color = FEATHER_COLORS[get_meta(&"species", 0)]
 	_health.died.connect(_on_died)
+	EntityBar.attach(self, _health, -12.0, 12.0)
 	_phase_time = randf_range(0.2, 0.5)
 	_start(Phase.FLAP)
 
@@ -83,6 +84,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_died(direction: Vector2) -> void:
+	var world := get_tree().get_first_node_in_group(&"forest_world") as World
+	if world != null:
+		world.spawn_animal_food("bird_meat", global_position, 0.55)
 	_dead = true
 	_fall_velocity = Vector2(direction.x * 20.0, 0.0)
 	_corpse_time = CORPSE_SECONDS

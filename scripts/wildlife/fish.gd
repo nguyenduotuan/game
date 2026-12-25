@@ -10,7 +10,8 @@ signal gone
 
 const SHEET: Texture2D = preload("res://assets/sprites/fish_sheet.png")
 const CELL := Vector2i(18, 10)
-const SPECIES_COUNT := 3
+## The last two species are koi, used by the hub pond.
+const SPECIES_COUNT := 5
 const ANIMATIONS := {&"swim": [0, 0, 6, 9.0, true]}
 
 const FLEE_DISTANCE := 46.0
@@ -47,6 +48,7 @@ func _ready() -> void:
 	_cruise_speed = randf_range(13.0, 24.0)
 	_pick_target()
 	_health.died.connect(_on_died)
+	EntityBar.attach(self, _health, -9.0, 10.0)
 
 
 func _physics_process(delta: float) -> void:
@@ -68,6 +70,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_died(direction: Vector2) -> void:
+	var world := get_tree().get_first_node_in_group(&"forest_world") as World
+	if world != null:
+		world.spawn_animal_food("fish_meat", global_position, 0.65)
 	_dead = true
 	_velocity = Vector2(direction.x * 40.0, -10.0)
 	_corpse_time = CORPSE_SECONDS

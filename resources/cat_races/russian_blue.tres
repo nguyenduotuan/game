@@ -70,6 +70,7 @@ color = Color(0.62, 0.86, 1, 1)
 
 [resource]
 script = ExtResource("1_race")
+unlock_level = 10
 id = &"russian_blue"
 display_name = "Russian Blue"
 archetype = "Marksman"

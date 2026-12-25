@@ -256,7 +256,11 @@ FISH = [  # body, belly, fin, accent
     ((244, 140, 56, 255), (255, 214, 150, 255), (226, 96, 48, 255), (250, 246, 236, 255)),
     ((126, 176, 170, 255), (214, 232, 226, 255), (84, 132, 138, 255), (60, 100, 116, 255)),
     ((236, 206, 84, 255), (252, 240, 176, 255), (212, 160, 60, 255), (200, 120, 50, 255)),
+    # koi (hub pond): kohaku (white with red), showa (orange with black)
+    ((246, 242, 234, 255), (255, 252, 246, 255), (236, 226, 214, 255), (222, 58, 40, 255)),
+    ((242, 128, 40, 255), (252, 214, 170, 255), (250, 236, 220, 255), (36, 30, 34, 255)),
 ]
+KOI_PATCHES = {3: [(5, 8), (10, 13)], 4: [(6, 7), (11, 12)]}
 
 
 def draw_fish(species, phase):
@@ -287,6 +291,10 @@ def draw_fish(species, phase):
             put(img, x, y, color)
         if species == 0 and 7 <= x <= 9 and int(c - h) < int(c):
             put(img, x, int(c - h) + 1, accent)
+        for x0, x1 in KOI_PATCHES.get(species, []):
+            if x0 <= x <= x1:
+                for y in range(int(c - h), int(c) + (1 if species == 3 else 0)):
+                    put(img, x, y, accent)
     polygon(img, [(11.0, yc + 1.5), (8.6, yc + 3.2 + 0.4 * math.sin(phase + 1)), (10.0, yc + 2.0)], fin)
     put(img, int(nose - 3.0), int(yc - 0.8 + offset(0.9)), EYE)
     if species == 2:
@@ -301,7 +309,7 @@ def make_fish():
         for c in range(6):
             sheet.paste(draw_fish(s, 2 * math.pi * c / 6), (c * FW, s * FH))
     sheet.save("assets/sprites/fish_sheet.png")
-    print("fish sheet: 3 species x 6 swim frames")
+    print("fish sheet: %d species x 6 swim frames" % len(FISH))
 
 
 if __name__ == "__main__":

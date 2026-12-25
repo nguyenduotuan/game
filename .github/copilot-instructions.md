@@ -10,6 +10,42 @@ Before implementing any feature:
 4. Understand their dependencies.
 5. Propose an implementation plan.
 
+## Test Execution Optimization
+
+Testing must not become a bottleneck during development.
+
+1. NEVER execute the full test suite twice consecutively.
+2. Never use retry loops for successful test runs.
+3. Do not run the full test suite after every minor code modification.
+4. For isolated changes, prefer testing only the affected functionality.
+5. Run the full test suite once when making substantial changes to core systems.
+6. Only rerun failed tests when there is a specific reason to believe the failure was transient or has been fixed.
+7. Do not automatically repeat tests simply to confirm a successful result.
+8. Avoid unnecessary Godot process startups.
+9. Before running a lengthy test command, explain why it is necessary.
+10. Preserve test coverage for meaningful changes. Do not skip tests that are necessary to detect regressions.
+
+Prefer fast, targeted verification over repeated full-suite execution.
+# Development Speed Instructions
+
+Prioritize fast iteration when modifying this Godot game.
+
+1. Make the smallest possible code change. Avoid inspecting unrelated files.
+2. Do not run full builds, test suites, or game startup commands for trivial changes.
+3. For simple visual changes, configuration changes, and isolated parameter adjustments, make the change and report completion without unnecessary verification.
+4. Only run expensive commands when the change genuinely requires compilation, integration testing, or runtime verification.
+5. Reuse existing knowledge of the project architecture instead of repeatedly scanning the entire project.
+6. Avoid running the same command multiple times unless the previous result indicates a problem.
+7. Prefer targeted tests and incremental verification over full project checks.
+8. Explain before running any particularly time-consuming command.
+9. Do not launch Godot repeatedly just to verify simple script or scene edits.
+10. Avoid unnecessary terminal commands when changes can be made directly to files.
+11. Do not rewrite entire scripts when a small targeted edit is sufficient.
+12. Preserve existing functionality and avoid unrelated refactoring.
+13. When modifying GDScript, use your existing understanding of the Godot project and its conventions.
+14. Only inspect additional files when necessary to understand dependencies or prevent breaking existing functionality.
+
+The goal is to minimize waiting time between requesting a change and seeing that change in the game.
 ## Architectural rules
 
 - Respect the existing architecture.

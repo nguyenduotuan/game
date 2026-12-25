@@ -1,16 +1,89 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/bg_far.png" id="2_far"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/bg_trees_mid.png" id="3_mid"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/bg_near.png" id="4_near"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_fog.png" id="5_fog"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_rays.png" id="6_rays"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_title"]
-font_size = 16
+font_size = 24
 font_color = Color(0.957, 0.635, 0.349, 1)
+outline_size = 4
+outline_color = Color(0.18, 0.11, 0.063, 1)
 shadow_size = 0
-shadow_color = Color(0.055, 0.086, 0.094, 1)
+shadow_color = Color(0.039, 0.024, 0.02, 1)
 shadow_offset = Vector2(2, 2)
+
+[sub_resource type="LabelSettings" id="LabelSettings_subtitle"]
+font_size = 8
+font_color = Color(0.851, 0.729, 0.541, 1)
+shadow_size = 0
+shadow_color = Color(0.039, 0.024, 0.02, 1)
+shadow_offset = Vector2(1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sign"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.365, 0.208, 0.11, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.18, 0.11, 0.063, 1)
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_offset = Vector2(3, 3)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.102, 0.063, 0.043, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.478, 0.29, 0.149, 1)
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_offset = Vector2(2, 2)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_hover"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.243, 0.141, 0.078, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.957, 0.635, 0.349, 1)
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_offset = Vector2(2, 2)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_pressed"]
+content_margin_left = 8.0
+content_margin_top = 7.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
+bg_color = Color(0.067, 0.039, 0.027, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.725, 0.427, 0.2, 1)
+anti_aliasing = false
+
+[sub_resource type="Gradient" id="Gradient_firefly"]
+offsets = PackedFloat32Array(0, 0.2, 0.8, 1)
+colors = PackedColorArray(1, 0.85, 0.45, 0, 1, 0.85, 0.45, 1, 0.75, 1, 0.6, 0.9, 0.75, 1, 0.6, 0)
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -31,6 +104,18 @@ grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("2_far")
 
+[node name="Rays" type="TextureRect" parent="."]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.6)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("6_rays")
+
 [node name="MidBackground" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -40,6 +125,17 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("3_mid")
+
+[node name="Fog" type="TextureRect" parent="."]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.7)
+layout_mode = 0
+offset_left = -40.0
+offset_right = 520.0
+offset_bottom = 270.0
+mouse_filter = 2
+texture = ExtResource("5_fog")
+stretch_mode = 1
 
 [node name="NearBackground" type="TextureRect" parent="."]
 layout_mode = 1
@@ -51,6 +147,25 @@ grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("4_near")
 
+[node name="Fireflies" type="CPUParticles2D" parent="."]
+position = Vector2(240, 160)
+amount = 28
+lifetime = 6.0
+preprocess = 6.0
+emission_shape = 3
+emission_rect_extents = Vector2(240, 110)
+direction = Vector2(0, -1)
+spread = 180.0
+gravity = Vector2(0, -2)
+initial_velocity_min = 2.0
+initial_velocity_max = 8.0
+scale_amount_min = 1.0
+scale_amount_max = 2.0
+color_ramp = SubResource("Gradient_firefly")
+
+[node name="Cats" type="Node2D" parent="."]
+unique_name_in_owner = true
+
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -61,22 +176,87 @@ grow_vertical = 2
 
 [node name="Column" type="VBoxContainer" parent="Center"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
-[node name="Title" type="Label" parent="Center/Column"]
+[node name="Sign" type="PanelContainer" parent="Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_sign")
+
+[node name="SignText" type="VBoxContainer" parent="Center/Column/Sign"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Center/Column/Sign/SignText"]
+unique_name_in_owner = true
 layout_mode = 2
 text = "Cat Game"
 label_settings = SubResource("LabelSettings_title")
 horizontal_alignment = 1
 
-[node name="PlayButton" type="Button" parent="Center/Column"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 32)
+[node name="Subtitle" type="Label" parent="Center/Column/Sign/SignText"]
 layout_mode = 2
+text = "~ the forest is calling ~"
+label_settings = SubResource("LabelSettings_subtitle")
+horizontal_alignment = 1
+
+[node name="Buttons" type="VBoxContainer" parent="Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PlayButton" type="Button" parent="Center/Column/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 26)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.851, 0.729, 0.541, 1)
+theme_override_colors/font_hover_color = Color(0.957, 0.635, 0.349, 1)
+theme_override_colors/font_focus_color = Color(0.957, 0.635, 0.349, 1)
+theme_override_styles/focus = SubResource("StyleBoxFlat_button_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/normal = SubResource("StyleBoxFlat_button")
 text = "Play"
 
-[node name="QuitButton" type="Button" parent="Center/Column"]
+[node name="CardGamesButton" type="Button" parent="Center/Column/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 32)
+custom_minimum_size = Vector2(120, 26)
 layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.851, 0.729, 0.541, 1)
+theme_override_colors/font_hover_color = Color(0.957, 0.635, 0.349, 1)
+theme_override_colors/font_focus_color = Color(0.957, 0.635, 0.349, 1)
+theme_override_styles/focus = SubResource("StyleBoxFlat_button_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/normal = SubResource("StyleBoxFlat_button")
+text = "Card Games"
+
+[node name="ProfileButton" type="Button" parent="Center/Column/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 26)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.851, 0.729, 0.541, 1)
+theme_override_colors/font_hover_color = Color(0.957, 0.635, 0.349, 1)
+theme_override_colors/font_focus_color = Color(0.957, 0.635, 0.349, 1)
+theme_override_styles/focus = SubResource("StyleBoxFlat_button_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/normal = SubResource("StyleBoxFlat_button")
+text = "Profile"
+
+[node name="QuitButton" type="Button" parent="Center/Column/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 26)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.851, 0.729, 0.541, 1)
+theme_override_colors/font_hover_color = Color(0.957, 0.635, 0.349, 1)
+theme_override_colors/font_focus_color = Color(0.957, 0.635, 0.349, 1)
+theme_override_styles/focus = SubResource("StyleBoxFlat_button_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/normal = SubResource("StyleBoxFlat_button")
 text = "Quit"

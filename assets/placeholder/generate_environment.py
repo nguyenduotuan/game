@@ -686,6 +686,108 @@ def make_teleporter():
     sheet.save("assets/sprites/teleporter.png")
 
 
+def make_profile_statue():
+    """profile_statue.png: three 48 x 48 cells in one row, all bottom-centred.
+    0 = mossy stone cat sitting on a pedestal, 1 = its eyes and the paw print carved
+    into the pedestal in glowing amber (drawn additively and faded by the game),
+    2 = ground shadow."""
+    cx = 23.5
+    bright, white = (255, 196, 104), (255, 240, 200)
+    solid = {}
+
+    def fill(part, y0, y1, half_at):
+        for y in range(y0, y1 + 1):
+            for x in range(48):
+                if abs(x - cx) <= half_at(y):
+                    solid[(x, y)] = part
+
+    def inside(p, a, b, c):
+        def side(p1, p2, p3):
+            return (p1[0] - p3[0]) * (p2[1] - p3[1]) - (p2[0] - p3[0]) * (p1[1] - p3[1])
+        d1, d2, d3 = side(p, a, b), side(p, b, c), side(p, c, a)
+        return not ((d1 < 0 or d2 < 0 or d3 < 0) and (d1 > 0 or d2 > 0 or d3 > 0))
+
+    fill("ped", 43, 47, lambda y: 12.5)  # plinth
+    fill("ped", 37, 42, lambda y: 9.5)  # shaft
+    fill("ped", 35, 36, lambda y: 11.5)  # cap
+    fill("cat", 22, 34, lambda y: 5.5 + (y - 22) * 0.35)  # sitting body
+    for y in range(5, 24):  # head
+        for x in range(48):
+            if ((x - cx) / 9.5) ** 2 + ((y - 14.5) / 8.5) ** 2 <= 1.0:
+                solid[(x, y)] = "cat"
+    ears = []
+    for side in (-1, 1):
+        ear = ((cx + side * 9.0, 12.0), (cx + side * 8.0, 0.5), (cx + side * 2.5, 6.5))
+        inner = ((cx + side * 7.6, 8.5), (cx + side * 7.2, 3.0), (cx + side * 4.3, 6.8))
+        ears.append(inner)
+        for y in range(0, 10):
+            for x in range(48):
+                if inside((x + 0.5, y + 0.5), *ear):
+                    solid[(x, y)] = "cat"
+    for i in range(0, 41):  # tail curling up the right side
+        t = i / 40
+        tx, ty = cx + 10.0 + 4.0 * math.sin(t * 2.6), 33.0 - 13.0 * t
+        for y in range(int(ty) - 1, int(ty) + 3):
+            for x in range(int(tx) - 1, int(tx) + 3):
+                if math.hypot(x + 0.5 - tx, y + 0.5 - ty) <= 1.7:
+                    solid[(x, y)] = "cat"
+
+    sheet = Image.new("RGBA", (3 * 48, 48), (0, 0, 0, 0))
+    stone = Image.new("RGBA", (48, 48), (0, 0, 0, 0))
+    for (x, y), part in solid.items():
+        edge = any((x + dx, y + dy) not in solid for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        if edge:
+            color = STONE_RIM
+        elif (x - 2, y) not in solid:
+            color = STONE_LIGHT
+        elif (x + 2, y) not in solid:
+            color = STONE[3]
+        else:
+            color = STONE[int(h01(x, y, 5) * 3)]
+        top_edge = (x, y - 1) not in solid
+        weathered = (part == "ped" and (y >= 44 or y == 35)) or (part == "cat" and top_edge)
+        if not edge and weathered and h01(x, y, 9) < 0.4:
+            color = (MOSS, G2, G3)[int(h01(x, y, 11) * 3)]
+        put(stone, x, y, color)
+    for x in (8, 9, 10, 37, 38, 39):  # grass blades beside the plinth
+        top = 47 - 2 - int(h01(x, 3, 13) * 3)
+        for y in range(top, 48):
+            put(stone, x, y, G1 if y == top else G2)
+    for inner in ears:
+        for y in range(0, 10):
+            for x in range(48):
+                if inside((x + 0.5, y + 0.5), *inner) and (x, y) in solid:
+                    put(stone, x, y, STONE[3])
+    eyes = [(x, y) for x in (20, 21, 26, 27) for y in (13, 14)]
+    nose_mouth = [(23, 16), (24, 16), (22, 17), (25, 17), (23, 18), (24, 18)]
+    print_toes = [(21, 39), (23, 38), (24, 38), (26, 39)]
+    print_pad = [(23, 40), (24, 40), (22, 41), (23, 41), (24, 41), (25, 41), (23, 42), (24, 42)]
+    for pos in eyes + nose_mouth + print_toes + print_pad:
+        put(stone, *pos, STONE_RIM)
+    for y in range(31, 35):  # gap between the front paws
+        for x in (23, 24):
+            put(stone, x, y, STONE_RIM if y > 32 else STONE[3])
+    sheet.paste(stone, (0, 0))
+
+    glow = Image.new("RGBA", (48, 48), (0, 0, 0, 0))
+    lit = eyes + print_toes + print_pad
+    for (x, y) in lit:
+        for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if (nx, ny) not in lit:
+                put(glow, nx, ny, (*bright, 110))
+    for (x, y) in lit:
+        put(glow, x, y, white if (x, y) in ((20, 13), (26, 13)) else bright)
+    sheet.paste(glow, (48, 0))
+
+    shadow = Image.new("RGBA", (48, 48), (0, 0, 0, 0))
+    for y in range(48):
+        for x in range(48):
+            if ((x - 23.5) / 15.0) ** 2 + ((y - 45.5) / 2.5) ** 2 <= 1.0:
+                put(shadow, x, y, (0, 0, 0, 90))
+    sheet.paste(shadow, (96, 0))
+    sheet.save("assets/sprites/profile_statue.png")
+
+
 HUB_LEAF_TONES = ((98, 192, 124), (60, 148, 98), (38, 104, 78), (24, 72, 62))
 HUB_TRUNK_TONES = ((52, 96, 74), (96, 146, 108), (30, 62, 52))
 BUSH_TONES = ((112, 208, 132), (66, 160, 100), (40, 112, 82), (26, 78, 64))
@@ -769,6 +871,7 @@ if __name__ == "__main__":
     make_leaf()
     make_splash()
     make_teleporter()
+    make_profile_statue()
     make_hub_trees()
     make_hub_bushes()
     make_forest_edge()

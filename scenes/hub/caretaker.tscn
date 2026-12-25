@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hub/caretaker.gd" id="1_care"]
+[ext_resource type="Texture2D" path="res://assets/sprites/caretakers.png" id="2_sheet"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_close"]
+size = Vector2(10, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_near"]
+size = Vector2(60, 24)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_prompt"]
+bg_color = Color(0.09, 0.13, 0.14, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.96, 0.78, 0.45, 1)
+
+[node name="Caretaker" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_care")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -10)
+shape = SubResource("RectangleShape2D_close")
+
+[node name="NearZone" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NearZone"]
+position = Vector2(0, -12)
+shape = SubResource("RectangleShape2D_near")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+position = Vector2(0, -22)
+texture = ExtResource("2_sheet")
+hframes = 6
+vframes = 4
+
+[node name="Prompt" type="Node2D" parent="."]
+position = Vector2(0, -74)
+
+[node name="Key" type="Label" parent="Prompt"]
+offset_left = -20.0
+offset_right = 20.0
+offset_bottom = 14.0
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxFlat_prompt")
+text = "E"
+horizontal_alignment = 1
+vertical_alignment = 1

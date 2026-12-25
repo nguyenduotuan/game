@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/spirit_enemy.gd" id="1_spirit"]
+[ext_resource type="Script" path="res://scripts/world/spirit_health.gd" id="2_health"]
+
+[node name="Spirit" type="CharacterBody2D" node_paths=PackedStringArray("health") groups=["forest_spirits"]]
+script = ExtResource("1_spirit")
+health = NodePath("Health")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("2_health")

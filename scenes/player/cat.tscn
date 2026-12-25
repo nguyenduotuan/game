@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/cat_controller.gd" id="1_ctrl"]
 [ext_resource type="Script" path="res://scripts/player/local_cat_input.gd" id="2_input"]
@@ -9,6 +9,9 @@
 [ext_resource type="Script" path="res://scripts/player/cat_race_state.gd" id="7_race"]
 [ext_resource type="Script" path="res://scripts/abilities/cat_abilities.gd" id="8_abilities"]
 [ext_resource type="Script" path="res://scripts/combat/cat_hurtbox.gd" id="9_hurtbox"]
+[ext_resource type="Script" path="res://scripts/player/cat_name_tag.gd" id="10_tag"]
+[ext_resource type="Script" path="res://scripts/player/cat_equipment.gd" id="11_equipment"]
+[ext_resource type="Script" path="res://scripts/ui/entity_bar.gd" id="12_bar"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(12, 10)
@@ -45,9 +48,10 @@ controller = NodePath("../..")
 wetness = NodePath("../../Wetness")
 attack = NodePath("../../Attack")
 
-[node name="Vitals" type="Node" parent="." node_paths=PackedStringArray("controller")]
+[node name="Vitals" type="Node" parent="." node_paths=PackedStringArray("controller", "equipment")]
 script = ExtResource("5_vitals")
 controller = NodePath("..")
+equipment = NodePath("../Equipment")
 
 [node name="Race" type="Node" parent="." node_paths=PackedStringArray("controller", "animator", "vitals")]
 script = ExtResource("7_race")
@@ -55,20 +59,29 @@ controller = NodePath("..")
 animator = NodePath("../Visual/Animator")
 vitals = NodePath("../Vitals")
 
-[node name="Attack" type="Node" parent="." node_paths=PackedStringArray("controller", "visual", "animator", "vitals", "race_state")]
+[node name="Equipment" type="Node" parent="." node_paths=PackedStringArray("controller", "vitals", "race_state")]
+script = ExtResource("11_equipment")
+controller = NodePath("..")
+vitals = NodePath("../Vitals")
+race_state = NodePath("../Race")
+
+[node name="Attack" type="Node" parent="." node_paths=PackedStringArray("controller", "visual", "animator", "vitals", "race_state", "equipment")]
 script = ExtResource("6_attack")
 controller = NodePath("..")
 visual = NodePath("../Visual")
 animator = NodePath("../Visual/Animator")
 vitals = NodePath("../Vitals")
 race_state = NodePath("../Race")
+equipment = NodePath("../Equipment")
 
-[node name="Hurtbox" type="Node" parent="." node_paths=PackedStringArray("controller", "vitals", "race_state", "sprite")]
+[node name="Hurtbox" type="Node" parent="." node_paths=PackedStringArray("controller", "vitals", "race_state", "sprite", "equipment")]
 script = ExtResource("9_hurtbox")
+xp_reward = 30
 controller = NodePath("..")
 vitals = NodePath("../Vitals")
 race_state = NodePath("../Race")
 sprite = NodePath("../Visual/Animator")
+equipment = NodePath("../Equipment")
 
 [node name="Abilities" type="Node" parent="." node_paths=PackedStringArray("controller", "visual", "race_state", "attack", "hurtbox", "vitals")]
 script = ExtResource("8_abilities")
@@ -122,3 +135,23 @@ texture_scale = 1.4
 [node name="LocalInput" type="Node" parent="." node_paths=PackedStringArray("controller")]
 script = ExtResource("2_input")
 controller = NodePath("..")
+
+[node name="NameTag" type="Label" parent="."]
+visible = false
+modulate = Color(1, 1, 1, 0.75)
+z_index = 20
+layout_mode = 0
+offset_left = -40.0
+offset_top = -30.0
+offset_right = 40.0
+offset_bottom = -25.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 5
+horizontal_alignment = 1
+script = ExtResource("10_tag")
+
+[node name="HealthBar" type="Node2D" parent="." node_paths=PackedStringArray("health_source", "status_source")]
+position = Vector2(0, -21)
+script = ExtResource("12_bar")
+health_source = NodePath("../Vitals")
+status_source = NodePath("../Wetness")

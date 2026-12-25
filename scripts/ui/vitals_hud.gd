@@ -11,6 +11,11 @@ const HUNGRY_RATIO := 0.25
 @onready var _status_label: Label = %StatusLabel
 
 
+## Modes without survival (PvP) hide the hunger meter.
+func set_hunger_visible(shown: bool) -> void:
+	_hunger_bar.visible = shown
+
+
 func bind(vitals: CatVitals) -> void:
 	vitals.health_changed.connect(_on_health_changed)
 	vitals.hunger_changed.connect(_on_hunger_changed)

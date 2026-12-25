@@ -1,0 +1,160 @@
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://scripts/cardgames/blind_auction_mode.gd" id="1_mode"]
+[ext_resource type="Script" path="res://scripts/cardgames/blind_auction_table.gd" id="2_table"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_far.png" id="4_far"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_trees_far.png" id="5_trees_far"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_fog.png" id="6_fog"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_trees_mid.png" id="7_trees_mid"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_rays.png" id="8_rays"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_bushes.png" id="9_bushes"]
+[ext_resource type="Texture2D" path="res://assets/cardgames/table_round.png" id="10_table"]
+[ext_resource type="Script" path="res://scripts/cardgames/card_screen_fit.gd" id="99_fit"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
+blend_mode = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sign"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.102, 0.063, 0.043, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.478, 0.29, 0.149, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tally"]
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+bg_color = Color(0.102, 0.063, 0.043, 0.75)
+anti_aliasing = false
+
+[node name="BlindAuctionMode" type="Node2D"]
+script = ExtResource("1_mode")
+
+[node name="Background" type="Node2D" parent="."]
+
+[node name="Far" type="Sprite2D" parent="Background"]
+texture = ExtResource("4_far")
+centered = false
+
+[node name="FarTrees" type="Sprite2D" parent="Background"]
+texture = ExtResource("5_trees_far")
+centered = false
+
+[node name="Fog" type="Parallax2D" parent="Background"]
+autoscroll = Vector2(4, 0)
+repeat_size = Vector2(480, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="Background/Fog"]
+texture = ExtResource("6_fog")
+centered = false
+
+[node name="MidTrees" type="Sprite2D" parent="Background"]
+texture = ExtResource("7_trees_mid")
+centered = false
+
+[node name="LightRays" type="Sprite2D" parent="Background"]
+material = SubResource("CanvasItemMaterial_add")
+texture = ExtResource("8_rays")
+centered = false
+
+[node name="Bushes" type="Sprite2D" parent="Background"]
+texture = ExtResource("9_bushes")
+centered = false
+
+[node name="Table" type="Sprite2D" parent="."]
+position = Vector2(0, 100)
+texture = ExtResource("10_table")
+centered = false
+
+[node name="ScreenFit" type="Node" parent="."]
+script = ExtResource("99_fit")
+
+[node name="Ui" type="CanvasLayer" parent="."]
+
+[node name="Root" type="Control" parent="Ui"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="AuctionTable" type="Control" parent="Ui/Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_table")
+
+[node name="Sign" type="PanelContainer" parent="Ui/Root"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -100.0
+offset_top = 6.0
+offset_right = 100.0
+offset_bottom = 30.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_sign")
+
+[node name="SignLabel" type="Label" parent="Ui/Root/Sign"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.949, 0.78, 0.58, 1)
+text = "The cats shuffle..."
+horizontal_alignment = 1
+
+[node name="TallyLabel" type="Label" parent="Ui/Root"]
+unique_name_in_owner = true
+layout_mode = 1
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 100.0
+offset_bottom = 30.0
+theme_override_colors/font_color = Color(0.784, 0.612, 0.42, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_tally")
+text = "ROUND 0\nWINS 0"
+
+[node name="LeaveButton" type="Button" parent="Ui/Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -64.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = 28.0
+grow_horizontal = 0
+text = "Leave"
+
+[node name="NextButton" type="Button" parent="Ui/Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -64.0
+offset_top = 32.0
+offset_right = -6.0
+offset_bottom = 54.0
+grow_horizontal = 0
+text = "Next"

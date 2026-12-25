@@ -1,0 +1,216 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/race_select_menu.gd" id="1_menu"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_mode_menu.png" id="2_bg"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_title"]
+font_size = 16
+font_color = Color(0.839, 0.549, 0.275, 1)
+shadow_size = 0
+shadow_color = Color(0.039, 0.024, 0.02, 1)
+shadow_offset = Vector2(2, 2)
+
+[node name="RaceSelectMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_bg")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[node name="Column" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="Margin/Column"]
+layout_mode = 2
+text = "Choose Your Cat"
+label_settings = SubResource("LabelSettings_title")
+horizontal_alignment = 1
+
+[node name="RosterCenter" type="CenterContainer" parent="Margin/Column"]
+layout_mode = 2
+
+[node name="RaceList" type="HBoxContainer" parent="Margin/Column/RosterCenter"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Body" type="HBoxContainer" parent="Margin/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="Showcase" type="PanelContainer" parent="Margin/Column/Body"]
+custom_minimum_size = Vector2(132, 0)
+layout_mode = 2
+
+[node name="Content" type="VBoxContainer" parent="Margin/Column/Body/Showcase"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Stage" type="Control" parent="Margin/Column/Body/Showcase/Content"]
+custom_minimum_size = Vector2(0, 62)
+layout_mode = 2
+
+[node name="PlatformShadow" type="ColorRect" parent="Margin/Column/Body/Showcase/Content/Stage"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = -8.0
+offset_right = -10.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.18, 0.3, 0.24, 1)
+
+[node name="Platform" type="ColorRect" parent="Margin/Column/Body/Showcase/Content/Stage"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = -8.0
+offset_right = -14.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.53, 0.64, 0.38, 1)
+
+[node name="PortraitCenter" type="CenterContainer" parent="Margin/Column/Body/Showcase/Content/Stage"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PortraitFrame" type="Control" parent="Margin/Column/Body/Showcase/Content/Stage/PortraitCenter"]
+custom_minimum_size = Vector2(64, 48)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Portrait" type="AnimatedSprite2D" parent="Margin/Column/Body/Showcase/Content/Stage/PortraitCenter/PortraitFrame"]
+unique_name_in_owner = true
+position = Vector2(32, 24)
+scale = Vector2(2, 2)
+
+[node name="NameLabel" type="Label" parent="Margin/Column/Body/Showcase/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Tabby"
+horizontal_alignment = 1
+
+[node name="ArchetypeLabel" type="Label" parent="Margin/Column/Body/Showcase/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.78, 0.72, 1)
+text = "Allrounder"
+horizontal_alignment = 1
+
+[node name="Stats" type="GridContainer" parent="Margin/Column/Body/Showcase/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 1
+columns = 2
+
+[node name="Details" type="PanelContainer" parent="Margin/Column/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Content" type="VBoxContainer" parent="Margin/Column/Body/Details"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="DescriptionLabel" type="Label" parent="Margin/Column/Body/Details/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.78, 0.72, 1)
+text = "Description"
+autowrap_mode = 3
+
+[node name="Separator" type="HSeparator" parent="Margin/Column/Body/Details/Content"]
+layout_mode = 2
+
+[node name="Abilities" type="VBoxContainer" parent="Margin/Column/Body/Details/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="PassiveHeader" type="HBoxContainer" parent="Margin/Column/Body/Details/Content"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="PassiveTag" type="Label" parent="Margin/Column/Body/Details/Content/PassiveHeader"]
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.78, 0.45, 1)
+text = "PASSIVE"
+
+[node name="PassiveName" type="Label" parent="Margin/Column/Body/Details/Content/PassiveHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Passive"
+
+[node name="PassiveRow" type="HBoxContainer" parent="Margin/Column/Body/Details/Content"]
+layout_mode = 2
+
+[node name="Indent" type="Control" parent="Margin/Column/Body/Details/Content/PassiveRow"]
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+
+[node name="PassiveDescription" type="Label" parent="Margin/Column/Body/Details/Content/PassiveRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.78, 0.72, 1)
+text = "Passive description"
+
+[node name="Actions" type="HBoxContainer" parent="Margin/Column"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="BackButton" type="Button" parent="Margin/Column/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(108, 22)
+layout_mode = 2
+text = "Back"
+
+[node name="ChooseButton" type="Button" parent="Margin/Column/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(108, 22)
+layout_mode = 2
+text = "Choose"

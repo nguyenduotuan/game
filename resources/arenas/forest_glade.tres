@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ArenaInfo" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/pvp/arena_info.gd" id="1_info"]
+[ext_resource type="PackedScene" path="res://scenes/pvp/arena_forest.tscn" id="2_scene"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_arena_forest.png" id="3_preview"]
+
+[resource]
+script = ExtResource("1_info")
+id = &"forest_glade"
+display_name = "Forest Glade"
+theme = "Forest"
+description = "A mossy island with a high canopy ledge."
+scene = ExtResource("2_scene")
+preview = ExtResource("3_preview")
+accent = Color(0.45, 0.8, 0.45, 1)

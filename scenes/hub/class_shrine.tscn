@@ -1,0 +1,94 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hub/profile_statue.gd" id="1_statue"]
+[ext_resource type="Texture2D" path="res://assets/sprites/class_shrine.png" id="2_sheet"]
+[ext_resource type="PackedScene" path="res://scenes/hub/glow_light.tscn" id="3_glow"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_close"]
+size = Vector2(32, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_near"]
+size = Vector2(112, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_statue"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 0, 48, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_glow"]
+atlas = ExtResource("2_sheet")
+region = Rect2(48, 0, 48, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_shadow"]
+atlas = ExtResource("2_sheet")
+region = Rect2(96, 0, 48, 64)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
+blend_mode = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_prompt"]
+bg_color = Color(0.09, 0.13, 0.14, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.96, 0.78, 0.45, 1)
+
+[node name="ClassShrine" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_statue")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -10)
+shape = SubResource("RectangleShape2D_close")
+
+[node name="NearZone" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NearZone"]
+position = Vector2(0, -12)
+shape = SubResource("RectangleShape2D_near")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+position = Vector2(0, -32)
+texture = SubResource("AtlasTexture_shadow")
+
+[node name="Statue" type="Sprite2D" parent="."]
+position = Vector2(0, -32)
+texture = SubResource("AtlasTexture_statue")
+
+[node name="Glow" type="Sprite2D" parent="."]
+modulate = Color(1, 1, 1, 0.15)
+material = SubResource("CanvasItemMaterial_add")
+position = Vector2(0, -32)
+texture = SubResource("AtlasTexture_glow")
+
+[node name="GlowLight" parent="." instance=ExtResource("3_glow")]
+position = Vector2(0, -40)
+color = Color(1, 0.8, 0.45, 1)
+base_energy = 0.0
+pulse_amount = 0.0
+texture_scale = 1.0
+
+[node name="Prompt" type="Node2D" parent="."]
+position = Vector2(0, -92)
+
+[node name="Key" type="Label" parent="Prompt"]
+offset_left = -20.0
+offset_right = 20.0
+offset_bottom = 14.0
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxFlat_prompt")
+text = "E"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Hint" type="Label" parent="Prompt"]
+offset_left = -32.0
+offset_top = 16.0
+offset_right = 32.0
+offset_bottom = 26.0
+theme_override_font_sizes/font_size = 8
+text = "CLASSES"
+horizontal_alignment = 1
