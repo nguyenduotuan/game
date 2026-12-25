@@ -1,0 +1,158 @@
+extends SceneTree
+## Lightweight headless tests (no external framework).
+##
+## Run from the project root:
+##   godot --headless --path . --script res://tests/run_tests.gd
+## Exit code is 0 when all checks pass, 1 otherwise.
+
+const REQUIRED_ACTIONS: Array[StringName] = [
+	&"move_left", &"move_right", &"jump", &"primary_attack",
+	&"ability_primary", &"interact", &"pause",
+]
+
+var _failures: int = 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	_test_project_settings()
+	_test_input_actions()
+	await _test_cat_movement()
+	await _test_scene_flow()
+	await _test_touch_controls()
+	print("\n%s (%d failure(s))" % ["FAILED" if _failures > 0 else "ALL TESTS PASSED", _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+func _check(condition: bool, description: String) -> void:
+	if condition:
+		print("  ok   ", description)
+	else:
+		_failures += 1
+		printerr("  FAIL ", description)
+
+
+func _test_project_settings() -> void:
+	print("Project settings")
+	_check(ProjectSettings.get_setting("display/window/size/viewport_width") == 480, "viewport width is 480")
+	_check(ProjectSettings.get_setting("display/window/size/viewport_height") == 270, "viewport height is 270")
+	_check(ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter") == 0, "nearest texture filtering")
+	_check(SessionConfig.MAX_PLAYERS == 8, "max players is 8")
+
+
+func _test_input_actions() -> void:
+	print("Input actions")
+	for action in REQUIRED_ACTIONS:
+		_check(InputMap.has_action(action) and not InputMap.action_get_events(action).is_empty(), "%s has bindings" % action)
+
+
+func _test_cat_movement() -> void:
+	print("Cat movement")
+	var world := Node2D.new()
+	var floor_body := StaticBody2D.new()
+	var floor_shape := CollisionShape2D.new()
+	var rectangle := RectangleShape2D.new()
+	rectangle.size = Vector2(1000, 20)
+	floor_shape.shape = rectangle
+	floor_body.add_child(floor_shape)
+	floor_body.position = Vector2(0, 10)
+	world.add_child(floor_body)
+
+	var cat := (load("res://scenes/player/cat.tscn") as PackedScene).instantiate() as CatController
+	cat.position = Vector2(0, -30)
+	cat.get_node("LocalInput").free() # drive the cat directly, like a remote cat
+	world.add_child(cat)
+	root.add_child(world)
+
+	for i in 60:
+		await physics_frame
+	_check(cat.is_on_floor(), "cat falls and lands on the floor")
+
+	cat.move_direction = 1.0
+	for i in 30:
+		await physics_frame
+	_check(cat.position.x > 20.0, "cat moves right")
+
+	cat.move_direction = 0.0
+	var start_y := cat.position.y
+	cat.jump_requested = true
+	for i in 10:
+		await physics_frame
+	_check(cat.position.y < start_y - 5.0, "cat jumps")
+
+	cat.move_direction = -1.0
+	for i in 5:
+		await physics_frame
+	_check(cat.get_node("Visual").scale.x < 0.0, "cat visual flips when moving left")
+
+	world.queue_free()
+	await process_frame
+
+
+func _test_scene_flow() -> void:
+	print("Scene flow")
+	var main := (load("res://scenes/main/main.tscn") as PackedScene).instantiate()
+	root.add_child(main)
+	await process_frame
+	_check(main.get_child(0) is MainMenu, "main menu shown on start")
+
+	(main.get_child(0) as MainMenu).play_requested.emit()
+	await process_frame
+	_check(main.get_child_count() == 1 and main.get_child(0) is Hub, "play opens the hub")
+
+	(main.get_child(0) as Hub).exit_requested.emit()
+	await process_frame
+	_check(main.get_child_count() == 1 and main.get_child(0) is MainMenu, "hub exit returns to the menu")
+
+	main.queue_free()
+	await process_frame
+
+
+func _test_touch_controls() -> void:
+	print("Touch controls")
+	var controls := (load("res://scenes/ui/touch_controls.tscn") as PackedScene).instantiate() as TouchControls
+	controls.always_show = true
+	root.add_child(controls)
+	await process_frame
+
+	var joystick := controls.get_node("Joystick") as Control
+	var jump_button := controls.get_node("JumpButton") as Control
+
+	_send_touch(0, true, jump_button.get_global_rect().get_center())
+	_check(Input.is_action_pressed(&"jump"), "jump button presses jump action")
+
+	var stick_center := joystick.get_global_rect().get_center()
+	_send_touch(1, true, stick_center)
+	_send_drag(1, stick_center + Vector2(40, 0))
+	_check(Input.is_action_pressed(&"move_right") and not Input.is_action_pressed(&"move_left"), "joystick right presses move_right")
+	_send_drag(1, stick_center + Vector2(-40, 0))
+	_check(Input.is_action_pressed(&"move_left") and not Input.is_action_pressed(&"move_right"), "joystick left presses move_left")
+
+	_send_touch(1, false, stick_center)
+	_send_touch(0, false, jump_button.get_global_rect().get_center())
+	_check(not Input.is_action_pressed(&"move_left") and not Input.is_action_pressed(&"jump"), "releasing touches releases actions")
+
+	_send_touch(0, true, jump_button.get_global_rect().get_center())
+	controls.queue_free()
+	await process_frame
+	_check(not Input.is_action_pressed(&"jump"), "removing controls releases held actions")
+
+
+func _send_touch(index: int, pressed: bool, position: Vector2) -> void:
+	# Events are pushed with local coordinates: the headless window is 64x64,
+	# so window-to-viewport stretch conversion would move the touch point.
+	var event := InputEventScreenTouch.new()
+	event.index = index
+	event.pressed = pressed
+	event.position = position
+	root.push_input(event, true)
+
+
+func _send_drag(index: int, position: Vector2) -> void:
+	var event := InputEventScreenDrag.new()
+	event.index = index
+	event.position = position
+	root.push_input(event, true)

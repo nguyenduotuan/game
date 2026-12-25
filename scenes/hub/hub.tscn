@@ -1,0 +1,100 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/hub/hub.gd" id="1_hub"]
+[ext_resource type="PackedScene" path="res://scenes/player/cat.tscn" id="2_cat"]
+[ext_resource type="PackedScene" path="res://scenes/ui/touch_controls.tscn" id="3_touch"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
+size = Vector2(960, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_platform"]
+size = Vector2(48, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wide_platform"]
+size = Vector2(80, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
+size = Vector2(16, 270)
+
+[sub_resource type="LabelSettings" id="LabelSettings_hint"]
+font_size = 8
+
+[node name="Hub" type="Node2D"]
+script = ExtResource("1_hub")
+
+[node name="Sky" type="ColorRect" parent="."]
+offset_right = 960.0
+offset_bottom = 270.0
+color = Color(0.45, 0.7, 0.85, 1)
+
+[node name="Ground" type="StaticBody2D" parent="."]
+position = Vector2(0, 238)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Ground"]
+position = Vector2(480, 16)
+shape = SubResource("RectangleShape2D_ground")
+
+[node name="Color" type="ColorRect" parent="Ground"]
+offset_right = 960.0
+offset_bottom = 32.0
+color = Color(0.36, 0.25, 0.2, 1)
+
+[node name="PlatformA" type="StaticBody2D" parent="."]
+position = Vector2(160, 208)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="PlatformA"]
+position = Vector2(24, 8)
+shape = SubResource("RectangleShape2D_platform")
+
+[node name="Color" type="ColorRect" parent="PlatformA"]
+offset_right = 48.0
+offset_bottom = 16.0
+color = Color(0.5, 0.35, 0.28, 1)
+
+[node name="PlatformB" type="StaticBody2D" parent="."]
+position = Vector2(288, 178)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="PlatformB"]
+position = Vector2(40, 8)
+shape = SubResource("RectangleShape2D_wide_platform")
+
+[node name="Color" type="ColorRect" parent="PlatformB"]
+offset_right = 80.0
+offset_bottom = 16.0
+color = Color(0.5, 0.35, 0.28, 1)
+
+[node name="LeftWall" type="StaticBody2D" parent="."]
+position = Vector2(-16, 0)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="LeftWall"]
+position = Vector2(8, 135)
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="RightWall" type="StaticBody2D" parent="."]
+position = Vector2(960, 0)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="RightWall"]
+position = Vector2(8, 135)
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="Cat" parent="." instance=ExtResource("2_cat")]
+position = Vector2(48, 238)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="HintLabel" type="Label" parent="UI"]
+offset_left = 8.0
+offset_top = 6.0
+offset_right = 300.0
+offset_bottom = 20.0
+text = "Hub (placeholder) - A/D move, Space jump, Esc menu"
+label_settings = SubResource("LabelSettings_hint")
+
+[node name="TouchControls" parent="UI" instance=ExtResource("3_touch")]
