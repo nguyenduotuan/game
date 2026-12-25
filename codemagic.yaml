@@ -41,6 +41,7 @@ workflows:
           #!/usr/bin/env bash
           set -euo pipefail
 
+          mkdir -p "$CM_BUILD_DIR/build/ios"
           "$CM_BUILD_DIR/build/codemagic/godot/Godot.app/Contents/MacOS/Godot" \
             --headless --path "$CM_BUILD_DIR" \
             --export-release "iOS" "$CM_BUILD_DIR/build/ios/CatGame"
