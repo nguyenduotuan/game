@@ -433,7 +433,7 @@ Build and test on the actual PC and mobile target devices. Downloadable tester b
 
 **Consequences:** The APK builds and is signed but has not been run on a real device; movement feel, scaling, safe areas, touch targets and LAN discovery are untested. No release keystore or Play Store setup exists (a private keystore must stay out of the repository). Other ABIs (`armeabi-v7a`, x86) are off to keep the APK small; enable them if a target device needs them.
 
-**iOS:** An iOS export preset and Codemagic IPA workflow are configured with bundle ID `com.nguyenduotuan.catgame` (matching Android). A build requires `IOS_TEAM_ID` in Codemagic plus a matching App Store distribution certificate and provisioning profile. The IPA workflow has not yet been run or validated.
+**iOS:** The Codemagic workflow builds an unsigned device IPA with bundle ID `com.nguyenduotuan.catgame` (matching Android) for personal sideloading. Xcode signing is disabled in CI; the IPA must be signed on Windows with a free Apple ID through Sideloadly. Free provisioning expires after 7 days, so the app must be refreshed periodically. The workflow has not yet been run or validated; App Store and TestFlight distribution are not configured.
 
 ### TD-042 — Soulmate co-op mode
 

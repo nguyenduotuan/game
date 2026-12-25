@@ -56,7 +56,7 @@ A small, multiplayer-first 2D pixel-art cat game built around a shared side-scro
 
 Release (Play Store) signing is not set up; it needs a private release keystore that must never be committed.
 
-**iOS (Codemagic):** The `ios-ipa` workflow in `codemagic.yaml` exports an App Store-signed IPA using bundle ID `com.nguyenduotuan.catgame`. Before building, set `IOS_TEAM_ID` as a secure Codemagic environment variable and add a matching App Store distribution certificate and provisioning profile to Codemagic's iOS code-signing settings. The IPA is collected as a build artifact and is not automatically published. The workflow has not yet been run; it requires Codemagic's macOS/Xcode environment and an Apple Developer account.
+**iOS (free personal sideload):** The `ios-ipa` Codemagic workflow builds an unsigned device IPA for bundle ID `com.nguyenduotuan.catgame`; it does not require App Store signing assets. Download the artifact and use [Sideloadly](https://sideloadly.io/) on Windows to sign/install it with a free Apple ID. Free-signed apps need refreshing every 7 days and are limited to 3 active apps per device. Codemagic's macOS build minutes may have separate plan limits or costs. This is for personal testing only, not App Store or TestFlight distribution, and the workflow has not yet been run.
 
 **Tests (headless):**
 

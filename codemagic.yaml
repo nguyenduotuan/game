@@ -1,13 +1,10 @@
 workflows:
   ios-ipa:
-    name: iOS IPA
+    name: Unsigned iOS IPA (personal sideload)
     max_build_duration: 120
     instance_type: mac_mini_m2
     environment:
       xcode: latest
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.nguyenduotuan.catgame
       vars:
         GODOT_VERSION: 4.8-stable
     scripts:
@@ -31,17 +28,6 @@ workflows:
           unzip -q "$downloads/export_templates.tpz" -d "$downloads/templates"
           cp -R "$downloads/templates/templates/." "$templates/"
 
-      - name: Set iOS team ID
-        script: |
-          #!/usr/bin/env bash
-          set -euo pipefail
-
-          if [[ ! "${IOS_TEAM_ID:-}" =~ ^[A-Z0-9]{10}$ ]]; then
-            echo "Set IOS_TEAM_ID to your 10-character Apple Developer Team ID in Codemagic."
-            exit 1
-          fi
-          sed -i '' "s/__IOS_TEAM_ID__/$IOS_TEAM_ID/" "$CM_BUILD_DIR/export_presets.cfg"
-
       - name: Import Godot project
         script: |
           #!/usr/bin/env bash
@@ -59,16 +45,33 @@ workflows:
             --headless --path "$CM_BUILD_DIR" \
             --export-release "iOS" "$CM_BUILD_DIR/build/ios/CatGame"
 
-      - name: Apply signing profiles
+      - name: Build unsigned iPhone app
         script: |
-          xcode-project use-profiles \
-            --project "$CM_BUILD_DIR/build/ios/CatGame.xcodeproj"
+          #!/usr/bin/env bash
+          set -euo pipefail
 
-      - name: Build IPA
-        script: |
-          xcode-project build-ipa \
-            --project "$CM_BUILD_DIR/build/ios/CatGame.xcodeproj" \
-            --scheme CatGame
+          xcodebuild \
+            -project "$CM_BUILD_DIR/build/ios/CatGame.xcodeproj" \
+            --scheme CatGame \
+            --configuration Release \
+            --sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath "$CM_BUILD_DIR/build/ios/derived-data" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+          app="$CM_BUILD_DIR/build/ios/derived-data/Build/Products/Release-iphoneos/CatGame.app"
+          payload="$CM_BUILD_DIR/build/ios/package/Payload"
+          ipa_dir="$CM_BUILD_DIR/build/ios/ipa"
+          if [ ! -d "$app" ]; then
+            echo "Xcode did not produce the expected CatGame.app at $app"
+            exit 1
+          fi
+          mkdir -p "$payload" "$ipa_dir"
+          ditto "$app" "$payload/CatGame.app"
+          (cd "$CM_BUILD_DIR/build/ios/package" && zip -qry "$ipa_dir/CatGame-unsigned.ipa" Payload)
 
     artifacts:
       - build/ios/ipa/*.ipa
